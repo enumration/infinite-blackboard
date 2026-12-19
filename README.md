@@ -6,8 +6,8 @@
 
 ## ブラウザで試す
 
-- [使い方デモを見る](https://USERNAME.github.io/infinite-blackboard/)
-- [線形代数の講演を見る](https://USERNAME.github.io/infinite-blackboard/linear-algebra.html)
+- [使い方デモを見る](https://enumration.github.io/infinite-blackboard/)
+- [線形代数の講演を見る](https://enumration.github.io/infinite-blackboard/linear-algebra.html)
 
 インストールやダウンロードなしで、発表画面を試せます。
 
