@@ -44,7 +44,9 @@ bash make-app.command
 - [使い方ガイド](Manual/demo/how_to_use/)
 - [線形代数の講演資料](Manual/demo/linear_algebra_lecture/)
 
-各フォルダにLaTeX原稿（`.tex`）、オフラインで開けるHTML版（`.html`）、印刷・配布用のPDF版（`.pdf`）が入っています。
+各フォルダに、LaTeX原稿（`.tex`）、オフラインで読めるHTML版（`.html`）、印刷・配布用のPDF版（`.pdf`）が入っています。変換済みのHTMLは、ダウンロードしてブラウザで開くだけで試せます。
+
+LaTeX原稿からHTMLを作り直す場合は、Python 3.9以上、Pandoc、TikZとLuaLaTeXが使えるTeX Live（MacではMacTeX）、Poppler（`pdftocairo`）が必要です。
 
 ## 開発について
 
