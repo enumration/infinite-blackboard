@@ -2,14 +2,23 @@
 
 **LaTeXで書いた講演資料を、ブラウザで発表できる縦スクロール型のスライドに。**
 
-数学の講演では、定理と証明を別々のスライドに切るより、話の流れに沿って同じ画面を送りながら説明したいことがあります。Infinite Blackboard はそのための LaTeX → HTML 変換器です。数式や図を含む原稿を、ブラウザで開ける1枚のHTMLに変換します。
+数学の講演では、定理と証明を何枚ものスライドに分けず、議論の流れに沿って見せたいことがあります。Infinite Blackboard はそのための LaTeX → HTML 変換器です。数式や図を含む原稿を、ブラウザで開ける1枚のHTMLに変換します。
 
-- **発表する**：縦にスクロールしながら、展開に合わせて証明や補足を開けます。文字や図の大きさもブラウザ上で調整できます。
-- **配布する**：発表に使ったHTMLをそのまま共有できます。印刷や書き込み用には、同じLaTeX原稿から作ったPDFも一緒に配布できます。
+## ブラウザで試す
 
-## まず試す
+- [使い方デモを見る](https://USERNAME.github.io/infinite-blackboard/)
+- [線形代数の講演を見る](https://USERNAME.github.io/infinite-blackboard/linear-algebra.html)
 
-Python 3.9以上とPandocを用意し、リポジトリのルートで実行します。
+インストールやダウンロードなしで、発表画面を試せます。
+
+## 発表する・配布する
+
+- **発表はHTMLで。** 縦にスクロールしながら、必要なときだけ証明や補足を開けます。文字や図の大きさもブラウザで調整できます。
+- **配布はHTMLでもPDFでも。** 発表に使ったHTMLは、受け取った人もオフラインで開けます。印刷や書き込み用には、同じLaTeX原稿から作ったPDFも一緒に配布できます。
+
+## 自分の原稿を変換する
+
+Python 3.9以上とPandocを用意し、リポジトリのルートで次を実行します。
 
 ```sh
 python3 Manual/tools/convert.py Manual/demo/how_to_use/talk.tex -o talk.html
@@ -17,20 +26,32 @@ python3 Manual/tools/convert.py Manual/demo/how_to_use/talk.tex -o talk.html
 
 生成された `talk.html` をブラウザで開きます。TikZの図を変換する場合など、追加で必要なツールは [詳しい使い方](Manual/README.md) を参照してください。
 
-## サンプル
-
-- [使い方ガイド](Manual/demo/how_to_use/)
-- [線形代数の講演資料](Manual/demo/linear_algebra_lecture/)
-
-各フォルダに `.tex`、変換済みの `.html`、比較用の `.pdf` が入っています。変換済みHTMLをダウンロードすれば、変換器を入れる前に表示を試せます。
-
 ## macOSアプリ版（ソース）
 
 Macでは、原稿フォルダを選んで変換できるアプリ版も用意しています。現在はビルド済みアプリではなく、ソースを配布しています。
 
-Xcode Command Line Tools、Python 3、Pandocを用意し、リポジトリのルートから次を実行します。
+Xcode Command Line Tools、Python 3、Pandocを用意し、リポジトリのルートから実行します。
 
-    cd InfiniteBlackboardMac
-    bash make-app.command
+```sh
+cd InfiniteBlackboardMac
+bash make-app.command
+```
 
-ビルドに成功すると、`dist/InfiniteBlackboard.app` が生成されます。詳しくは [macOS版の説明](InfiniteBlackboardMac/README_CURRENT.md) を参照してください。
+ビルドに成功すると `dist/InfiniteBlackboard.app` が生成されます。詳しくは [macOS版の説明](InfiniteBlackboardMac/README_CURRENT.md) を参照してください。
+
+## サンプルファイル
+
+- [使い方ガイド](Manual/demo/how_to_use/)
+- [線形代数の講演資料](Manual/demo/linear_algebra_lecture/)
+
+各フォルダにLaTeX原稿（`.tex`）、オフラインで開けるHTML版（`.html`）、印刷・配布用のPDF版（`.pdf`）が入っています。
+
+## 開発について
+
+Infinite Blackboard のコードは、ChatGPTを使って作成しました。
+
+## ライセンス
+
+Infinite Blackboard 独自のコードは [MIT License](LICENSE) で公開しています。個人・商用を問わず、自由に利用・改変・再配布できます。改変版を配布する場合も、ソースコードを公開する必要はありません。
+
+コードの全部または実質的な部分を配布する場合は、著作権表示とライセンス文を残してください。同梱ライブラリにはそれぞれのライセンスが適用されます。詳しくは [第三者ライセンス](Manual/ThirdPartyNotices/) を参照してください。
