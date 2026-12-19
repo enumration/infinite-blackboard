@@ -1,0 +1,560 @@
+/* The three editable colors define the palette. Related colors are derived. */
+:root {
+  --page:#0c1916; --ink:#e8f3ed; --accent:#91e2c4;
+  --board-font-size:20pt; --pin-font-size:17px; --board-right-edge:78vw;
+  --math-block-gap:0.70em;
+  --muted:color-mix(in srgb,var(--ink) 69%,var(--page));
+  --dim:color-mix(in srgb,var(--ink) 54%,var(--page));
+  --rule:color-mix(in srgb,var(--ink) 26%,var(--page));
+  --panel:color-mix(in srgb,var(--page) 93%,var(--ink));
+  --callout:color-mix(in srgb,var(--page) 88%,var(--accent));
+  --frame:color-mix(in srgb,var(--page) 84%,var(--accent));
+  --shadow:0 8px 30px #0007;
+}
+html[data-theme="light"] {
+  --page:#f9faf6; --ink:#172820; --accent:#146d58;
+  --shadow:0 8px 28px #0002;
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth;scroll-padding-top:6rem}
+body {background:var(--page);color:var(--ink);margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Noto Sans CJK JP",sans-serif}
+button {font:inherit;color:inherit;cursor:pointer}
+a {color:inherit;text-decoration:none}
+#top-progress {position:fixed;inset:0 auto auto 0;height:3px;background:var(--accent);width:0;z-index:300}
+#toolbar {position:fixed;top:13px;left:20px;display:flex;gap:8px;z-index:250;align-items:center;flex-wrap:wrap}
+.tool {font-size:12px;letter-spacing:.03em;border:1px solid var(--rule);background:var(--panel);padding:7px 12px;border-radius:20px;opacity:.94}
+.tool:hover,.tool:focus-visible {border-color:var(--accent);opacity:1}
+.tool-hint {cursor:default;color:var(--muted)}
+/* Wide screens: anchor the blackboard close to the left edge, reserving the right edge for the TOC. */
+#board {width:clamp(260px,calc(var(--board-right-edge) - clamp(8px,1.5vw,30px)),calc(100vw - clamp(8px,1.5vw,30px) - 8px));max-width:none;margin:0 0 0 clamp(8px,1.5vw,30px);padding:105px clamp(12px,1.2vw,22px) 38vh;min-height:100vh;font-size:var(--board-font-size);min-width:0}
+#board>section {margin:0 0 112px}
+#board h1 {font-size:clamp(1.9rem,1.4em,8rem);font-weight:650;letter-spacing:-.035em;margin:0 0 32px;line-height:1.25}
+#board h1::before {content:"";display:block;width:38px;height:3px;background:var(--accent);margin:0 0 23px}
+#board h2 {font-size:clamp(1.5rem,1.2em,7rem)}
+/* Collapsible sections keep the hierarchy: a closed section hides its subsections. */
+#board section {scroll-margin-top:95px}
+#board section.level2 {margin:54px 0 65px}
+#board section>h1,#board section>h2 {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#board .section-fold-toggle {
+  font-size:12px;font-weight:550;color:var(--muted);
+  white-space:nowrap;border:1px solid var(--rule);border-radius:7px;
+  padding:5px 9px;background:var(--panel);margin-left:auto;
+}
+#board .section-fold-toggle:hover,#board .section-fold-toggle:focus-visible {color:var(--accent);border-color:var(--accent)}
+#board section[data-collapsed="true"]>h1,#board section[data-collapsed="true"]>h2 {opacity:.83}
+#board .section-body[hidden] {display:none!important}
+
+#board p,#board li {font-size:1em;line-height:1.82;margin:0 0 25px;max-width:none}
+#board .title {text-align:left;margin-bottom:90px}
+#board .title h1 {font-size:clamp(2.3rem,1.65em,10rem);line-height:1.18}
+#board .title p {font-size:.8em;color:var(--muted)}
+#board .theorem,#board .definition,#board .proposition,#board .lemma,#board .corollary,#board .example,#board .remark,#board .blackboard-theorem,#board .pinbox,#board figure {position:relative;border-left:4px solid var(--accent);padding:26px 28px 12px;background:var(--callout);border-radius:0 12px 12px 0;margin:34px 0}
+#board .theorem strong,#board .definition strong,#board .proposition strong,#board .lemma strong,#board .corollary strong,#board .example strong,#board .remark strong,#board .blackboard-theorem > p > strong,#board .pinbox-title {color:var(--accent);font-weight:750}
+#board figure {margin:44px 0;text-align:center;border-left-color:var(--dim)}
+#board figure img {display:block;max-width:100%;height:auto;max-height:calc(100vh - 170px);object-fit:contain;margin:0 auto}
+#board figure.tikz-figure {background:var(--panel)}
+#board figure.tikz-figure img.tikz-image,
+#board img.tikz-image {background:#fff;border-radius:7px;padding:10px;box-sizing:border-box;max-width:100%;height:auto}
+#board img.tikz-image {display:block;margin:20px auto}
+#board .pinbox {background:var(--panel);border-left-color:var(--accent);min-width:0}
+#board .pinbox-title {font-size:.82em;font-weight:750;margin:0 50px 18px 0}
+#board .pinbox-body {min-width:0;overflow-wrap:anywhere}
+#board .pinbox-body img {max-width:100%;height:auto}
+#board .pinbox-body > p {max-width:none}
+#board figcaption {font-size:1rem;color:var(--muted);padding-top:14px}
+/* Collapsible proof and additional-detail blocks; never split the board into slides. */
+#board .fold-block {margin:34px 0 40px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);overflow:hidden}
+#board .fold-block[open] {border-color:var(--rule)}
+#board .fold-block summary {
+  display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;
+  padding:15px 20px;color:var(--accent);font-size:.72em;font-weight:700;
+  background:var(--callout);line-height:1.5;user-select:none;
+}
+#board .fold-block summary::-webkit-details-marker {display:none}
+#board .fold-block summary::before {content:'▸';display:inline-block;font-size:.9em;transition:transform .16s ease}
+#board .fold-block[open] summary::before {transform:rotate(90deg)}
+#board .fold-block summary::after {content:'開く';margin-left:auto;font-size:.6em;color:var(--muted);font-weight:500}
+#board .fold-block[open] summary::after {content:'閉じる'}
+#board .fold-block summary:hover,#board .fold-block summary:focus-visible {background:var(--frame)}
+#board .fold-block summary:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+#board .fold-body {padding:23px 26px 8px;min-width:0}
+#board .fold-body>p {max-width:none}
+#board .fold-body>p:last-child {margin-bottom:16px}
+/* MathML spacing scales with its surrounding text, including 70pt presentation text. */
+/* Padding protects the gap from block-margin collapsing in paragraphs. */
+math[display="block"] {
+  display:block;max-width:100%;
+  margin:var(--math-block-gap) auto;
+  padding-block:.14em;
+  line-height:1.4;
+  overflow-x:auto;
+}
+math[display="inline"] {display:inline math;margin-inline:.075em;vertical-align:baseline}
+.pin-event {height:1px;opacity:0;pointer-events:none}
+.pin-add {position:absolute;top:12px;right:12px;border:1px solid var(--rule);background:var(--page);border-radius:6px;padding:5px 9px;font-size:12px;color:var(--muted)}
+.pin-add:hover,.pin-add[aria-pressed="true"] {color:var(--accent);border-color:var(--accent)}
+/* The table of contents is independent from the movable reference windows. */
+#toc {position:fixed;right:16px;top:16px;width:250px;max-height:36vh;overflow-y:auto;z-index:150;border:1px solid var(--rule);background:var(--panel);border-radius:12px;padding:15px;box-shadow:var(--shadow)}
+.side-heading {font-size:10px;font-weight:800;color:var(--dim);letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px}
+#toc a {display:block;font-size:12px;line-height:1.4;padding:7px 8px;border-radius:6px;color:var(--muted);margin:0 0 3px}
+#toc a.current {color:var(--accent);background:var(--frame);font-weight:700}
+#toc a:hover {background:var(--frame)}
+#toc a.toc-subsection {padding-left:20px;font-size:11px;border-left:2px solid var(--rule);margin-left:8px}
+#toc-toggle {display:none}
+#pin-status {position:fixed;right:18px;bottom:14px;padding:6px 10px;color:var(--dim);font-size:11px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;z-index:145;pointer-events:none}
+/* A full-screen nonblocking surface holds movable, resizable pin windows. */
+#pins-layer {position:fixed;inset:0;pointer-events:none;z-index:160}
+.pinned-card {
+  position:absolute;display:flex;flex-direction:column;pointer-events:auto;
+  min-width:0;min-height:0;max-width:100vw;max-height:100vh;
+  border:1px solid var(--accent);border-radius:11px;background:var(--panel);box-shadow:var(--shadow);
+  overflow:hidden;isolation:isolate;
+}
+.pinned-card:focus-within {border-color:var(--accent)}
+.pinned-card-header {
+  display:flex;align-items:center;gap:8px;min-height:39px;padding:7px 10px;
+  background:var(--callout);border-bottom:1px solid var(--rule);color:var(--accent);
+  font-weight:700;font-size:12px;
+}
+.pin-drag-handle {cursor:grab;touch-action:none;user-select:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 0}
+.pin-drag-handle:active {cursor:grabbing}
+.pin-controls {display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.pin-control {width:26px;height:26px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);display:grid;place-items:center;font-size:17px;line-height:1}
+.pin-control:hover,.pin-control:focus-visible {background:var(--frame);border-color:var(--rule);color:var(--ink)}
+.pinned-content {flex:1;min-height:0;overflow:auto;padding:15px 18px 18px;font-size:var(--pin-font-size);line-height:1.85;overflow-wrap:break-word}
+.pinned-content .theorem,.pinned-content .definition,.pinned-content .proposition,.pinned-content .lemma,.pinned-content .corollary,.pinned-content .example,.pinned-content .remark,.pinned-content .blackboard-theorem,.pinned-content .pinbox,.pinned-content figure {margin:0;border:0;padding:0;background:transparent}
+.pinned-content .pinbox-title {font-size:.95em;font-weight:750;margin:0 0 10px}
+.pinned-content .pinbox-body {overflow-wrap:break-word}
+.pinned-content p {margin:0 0 12px}
+.pinned-content strong {color:var(--accent)}
+.pinned-content img {display:block;max-width:100%;height:auto;margin:auto}
+.pinned-content img.tikz-image {background:white;padding:7px;border-radius:5px}
+.pinned-content figcaption {font-size:.8em;color:var(--muted)}
+.pinned-content math[display="block"] {margin:var(--math-block-gap) auto;max-width:100%}
+.pin-resize-handle {
+  position:absolute;right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;
+  touch-action:none;user-select:none;z-index:2;border-radius:0 0 9px 0;
+  background:linear-gradient(135deg,transparent 0 52%,var(--accent) 52% 57%,transparent 57% 69%,var(--accent) 69% 74%,transparent 74%);
+}
+.pin-resize-handle:hover {background-color:var(--frame)}
+body.pin-interacting {user-select:none}
+/* Presentation settings: compact and independent from the movable pins. */
+[hidden] {display:none!important}
+#settings-panel {
+  position:fixed;left:20px;top:58px;width:min(365px,calc(100vw - 32px));
+  max-height:calc(100vh - 68px);overflow:auto;z-index:270;
+  background:var(--panel);color:var(--ink);border:1px solid var(--rule);
+  border-radius:13px;box-shadow:var(--shadow);padding:17px 19px 18px;
+  font-size:14px;
+}
+.settings-heading {display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;font-weight:750}
+.settings-item {margin:0 0 16px}
+.settings-item label {display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px}
+.settings-item input[type="range"] {width:100%;accent-color:var(--accent);cursor:pointer}
+.settings-item output {font-variant-numeric:tabular-nums;min-width:54px;text-align:right;color:var(--accent)}
+.settings-colors {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:7px 0 14px}
+.settings-colors label {display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:12px}
+.settings-colors input[type="color"] {width:100%;height:36px;padding:2px;border:1px solid var(--rule);border-radius:7px;background:var(--page);cursor:pointer}
+.settings-actions {display:flex;gap:8px;flex-wrap:wrap}
+.settings-actions .tool {font-size:12px}
+/* Advanced options are collapsed by default to keep the presentation controls compact. */
+.advanced-settings {border-top:1px solid var(--rule);margin-top:14px;padding-top:10px}
+.advanced-settings > summary {cursor:pointer;color:var(--ink);font-size:13px;font-weight:650;line-height:1.5;padding:5px 2px;list-style-position:inside;user-select:none}
+.advanced-settings > summary:hover {color:var(--accent)}
+.advanced-settings > summary:focus-visible {outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.advanced-settings-body {margin:15px 0 4px;padding:0 1px}
+.settings-theme {margin:7px 0 10px}
+.settings-note {margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.pin-font-button {font-size:11px;font-weight:750;width:27px}
+@media(max-width:600px) {
+ #toolbar {left:8px;right:8px;top:8px;gap:5px}
+ #toolbar .tool {padding:6px 9px}
+ #settings-panel {left:8px;top:55px;width:min(365px,calc(100vw - 16px))}
+ #board {padding-top:115px}
+}
+@media(max-width:900px) {
+ #board {width:clamp(260px,calc(var(--board-right-edge) - 10px),calc(100vw - 20px));max-width:none;padding:100px clamp(12px,2.4vw,24px) 28vh;margin:0 0 0 10px}
+ #toc {display:none;right:8px;top:56px;width:min(280px,calc(100vw - 16px));max-height:40vh}
+ #toc-toggle {display:inline-flex}
+ body.toc-open #toc {display:block}
+ #pin-status {display:none}
+}
+@media print {
+ #toolbar,#toc,#pins-layer,#pin-status,#top-progress,.pin-add {display:none!important}
+ #board {margin:0 auto!important;width:100%!important;padding:0!important}
+ #board>section {break-inside:auto;page-break-inside:auto}
+ #board .section-fold-toggle {display:none!important}
+ #board .section-body[hidden] {display:block!important}
+ #board .fold-block:not([open]) > .fold-body {display:block!important}
+ body {background:#fff;color:#111}
+}
+
+/* Citation and footnote annotations: one restrained, keyboard-accessible popup. */
+#board a.citation-link, #board a.footnote-ref, .pinned-content a.citation-link,
+.pinned-content a.footnote-ref {color:var(--accent);text-decoration:none;
+  border-bottom:1px dotted var(--accent);cursor:pointer}
+#board a.citation-link:hover,#board a.citation-link:focus-visible,
+#board a.footnote-ref:hover,#board a.footnote-ref:focus-visible {
+  background:var(--frame);outline-offset:3px}
+#board a.footnote-ref {font-size:.66em;font-weight:700;line-height:1;vertical-align:super;
+  white-space:nowrap;margin-inline:.08em}
+#board .references-section {padding-top:55px;border-top:1px solid var(--rule);
+  margin-top:90px;font-size:.82em}
+#board .references-list {list-style:none;margin:20px 0;padding:0;max-width:none}
+#board .references-list>li {display:list-item;position:relative;padding:12px 12px 12px 62px;
+  border-bottom:1px solid var(--rule);font-size:.72em;line-height:1.6;
+  overflow-wrap:anywhere;scroll-margin-top:140px}
+#board .references-list>li::before {content:attr(data-ref-index);position:absolute;left:12px;
+  color:var(--accent);font-weight:700}
+#board .references-list>li[data-citation-style="numeric"]::before {content:'[' attr(data-ref-index) ']'}
+#board .references-list .ref-full-authors {font-weight:700}
+#board .references-list .ref-title {font-weight:500}
+#board .references-list a.reference-doi {font-size:.87em;color:var(--accent);overflow-wrap:anywhere}
+#board section.footnote-section {border-top:1px solid var(--rule);padding-top:22px;
+  margin-top:68px;font-size:.80em}
+#board section.footnote-section h2 {font-size:1.25em}
+#board section.footnote-section .footnote-list-fold {border:1px solid var(--rule);border-radius:8px;
+  padding:8px 18px;background:var(--panel);max-width:100%}
+#board .footnote-list-fold summary {font-size:.8em;cursor:pointer;color:var(--accent)}
+#board section.footnote-section ol {padding-left:2.6em;margin:12px 0}
+#board section.footnote-section ol li {font-size:.80em;line-height:1.65;
+  scroll-margin-top:140px}
+#annotation-popover {position:fixed;top:0;left:0;width:min(440px,calc(100vw - 16px));
+  max-height:min(66vh,500px);overflow:auto;z-index:500;pointer-events:auto;
+  padding:15px 20px 16px;border:1px solid var(--accent);border-radius:11px;
+  box-shadow:var(--shadow);background:var(--panel);color:var(--ink);
+  font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.annotation-popover-title {font-weight:700;font-size:12px;color:var(--accent);
+  letter-spacing:.02em;margin:0 27px 10px 0}
+.annotation-close {position:absolute;right:8px;top:7px;color:var(--muted);background:transparent;
+  border:1px solid var(--rule);border-radius:5px;cursor:pointer;font-size:17px;
+  width:27px;height:27px;line-height:1}
+.annotation-popover-body {font-size:14px;line-height:1.65}
+.annotation-popover-body li {font-size:inherit!important;list-style:none;margin:0 0 12px;padding:0}
+.annotation-popover-body li:last-child {margin-bottom:0}
+.annotation-popover-body math[display="block"] {max-width:100%}
+.annotation-popover-body p {margin:0 0 9px}
+.annotation-popover-body .ref-full-authors {font-weight:650}
+.annotation-popover-body .ref-title {font-style:italic}
+.annotation-popover-body a {color:var(--accent)}
+.annotation-goto {border:1px solid var(--rule);background:var(--frame);color:var(--accent);
+  font-size:12px;padding:7px 9px;border-radius:5px;cursor:pointer;margin-top:7px}
+.settings-checkbox {display:flex;align-items:center;gap:9px;font-size:13px;
+  line-height:1.5;margin:10px 0;cursor:pointer}
+.settings-checkbox input {accent-color:var(--accent);width:16px;height:16px}
+#settings-panel select {width:100%;padding:7px 8px;color:var(--ink);background:var(--page);
+  border:1px solid var(--rule);border-radius:6px;font-size:13px}
+@media print {
+  #annotation-popover {display:none!important}
+  #board .footnote-list-fold:not([open]) > ol {display:block!important}
+}
+
+
+/* Independent, editable presentation memo windows. No HTML is evaluated. */
+#memo-menu {position:fixed;left:20px;top:58px;width:min(345px,calc(100vw - 32px));
+ max-height:55vh;overflow:auto;padding:14px;border:1px solid var(--rule);border-radius:12px;
+ background:var(--panel);box-shadow:var(--shadow);z-index:275;font-size:13px}
+#memo-menu .tool {margin:5px 0 12px}
+.memo-menu-row {display:flex;align-items:center;gap:6px;margin:7px 0}
+.memo-menu-row span {min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memo-menu-row button {padding:3px 7px;border:1px solid var(--rule);border-radius:6px;
+ background:var(--page);font-size:12px}
+.memo-menu-row button:hover {border-color:var(--accent)}
+.memo-card {border-color:var(--accent)}
+.memo-content {display:flex;flex-direction:column;gap:9px;min-height:0}
+.memo-edit-pane {display:flex;flex-direction:column;gap:9px;flex:0 0 auto}
+.memo-edit-pane label {display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.memo-edit-pane input,.memo-edit-pane textarea {
+ border:1px solid var(--rule);color:var(--ink);border-radius:6px;
+ background:var(--page);font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
+ padding:7px 9px;min-width:0;width:100%}
+.memo-edit-pane textarea {resize:vertical;min-height:100px;max-height:40vh}
+.memo-card:not(.is-editing) .memo-edit-pane {display:none}
+.memo-preview-wrap {flex:1;min-height:35px;overflow:auto}
+.memo-preview-label {font-size:11px;color:var(--muted);padding:2px 0 6px}
+.memo-rendered {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;min-height:1.5em}
+.memo-rendered mjx-container[display="true"],.memo-display-math {display:block;max-width:100%;overflow-x:auto;
+ margin:var(--math-block-gap) 0;text-align:center}
+.memo-rendered mjx-container svg {max-width:100%;height:auto}
+.memo-math-error {color:#ff9f80;text-decoration:underline dotted;white-space:pre-wrap}
+.memo-rendered pre {white-space:pre-wrap;overflow-wrap:anywhere}
+@media print {#memo-menu,#memo-toggle,.memo-card {display:none!important}}
+
+/* Custom amsthm environments retain their original names and labels. */
+#board .blackboard-theorem {min-width:0}
+#board .blackboard-theorem.theorem-normal-body > p > em {font-style:normal}
+#board .blackboard-theorem.theorem-normal-body > p > em > em {font-style:italic}
+#board .blackboard-theorem > p > strong {color:var(--accent);font-weight:750}
+/* Figure image size: native dimensions, fit down to the viewport, never crop. */
+#board figure {overflow:visible}
+#board figure img {width:auto;max-width:100%;max-height:calc(100vh - 170px);object-fit:contain}
+#board figure .figure-size-controls {display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  margin:0 35px 12px 0;font:12px/1.4 system-ui,sans-serif;text-align:right;color:var(--muted)}
+#board figure .figure-size-controls button {font-size:12px;border:1px solid var(--rule);border-radius:6px;
+  padding:4px 9px;background:var(--page);color:var(--ink)}
+#board figure .figure-size-controls input {width:140px;accent-color:var(--accent)}
+#board figure .figure-size-controls output {min-width:36px;font-variant-numeric:tabular-nums}
+.pinned-content .figure-size-controls {display:none!important}
+
+/* Standalone display math: never inherit paragraph line-height/width limits. */
+#board .blackboard-math-block,
+.pinned-content .blackboard-math-block {
+  display:block;
+  margin:var(--math-block-gap) 0;
+  padding:.12em 0;
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto;
+  text-align:center;
+}
+#board .blackboard-math-block > math,
+.pinned-content .blackboard-math-block > math {
+  display:block;
+  margin:0 auto;
+  padding:0;
+  max-width:none;
+  width:max-content;
+  min-width:min-content;
+}
+
+
+/* Inline/rendered TikZ fragments inside prose or math should stay inline. */
+.inline-rendered-fragment {display:inline-flex;align-items:baseline;vertical-align:middle;max-width:100%}
+img.inline-fragment.tikz-image,
+.inline-rendered-fragment img.tikz-image {
+  display:inline-block!important;
+  margin:0 .18em!important;
+  padding:4px 6px;
+  vertical-align:middle;
+  max-height:1.9em;
+  width:auto;
+}
+.math-inline-tikz img.tikz-image {max-height:2.4em}
+.rendered-math-image-block,
+.rendered-tikz-block {display:block;max-width:100%;text-align:center;margin:var(--math-block-gap) 0}
+.rendered-math-image-block img.tikz-image,
+.rendered-tikz-block img.tikz-image {
+  display:block;
+  margin:0 auto;
+  max-width:100%;
+  height:auto;
+  max-height:calc(100vh - 170px);
+  object-fit:contain;
+}
+
+.blackboard-math-fallback{white-space:pre-wrap;overflow-x:auto;font-size:.7em;text-align:left;background:var(--panel);color:var(--ink);padding:.3em;border-radius:5px}
+.blackboard-math-fallback-rendered {display:block;max-width:100%;overflow-x:auto;text-align:center}
+.blackboard-math-fallback-rendered svg{max-width:100%;height:auto}
+
+/* Font families use local system fonts only; no download or font-file bundling. */
+:root {
+  --body-font-stack:ui-sans-serif,system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;
+  --math-font-stack:"STIX Two Math","Cambria Math","Latin Modern Math",serif;
+}
+#board, .pinned-content, .annotation-popover, .memo-card {font-family:var(--body-font-stack)}
+#board math, .pinned-content math, .annotation-popover math,
+#board .math, .pinned-content .math {font-family:var(--math-font-stack)}
+.settings-item select {
+  max-width:100%;width:100%;font:inherit;color:var(--ink);background:var(--panel);
+  border:1px solid var(--rule);border-radius:7px;padding:7px 9px;
+}
+
+/* Legibility: never shrink a tall TikZ figure merely to fit one viewport's
+   height. Keep the PDF's proportions; scroll to see long diagrams. */
+#board figure img, #board figure.tikz-figure img.tikz-image,
+#board .rendered-tikz-block img.tikz-image,
+#board .rendered-math-image-block img.tikz-image,
+.pinned-content img.tikz-image {
+  max-height:none;
+  object-fit:contain;
+}
+#board figure.tikz-figure img.tikz-image {padding:0}
+#board .rendered-tikz-block, #board .rendered-math-image-block {
+  overflow-x:auto;
+  overflow-y:visible;
+}
+/* Inline TikZ may contain a tall commutative diagram or node label. The old
+   1.9em/2.4em cap shrank the entire image, including text, beyond legibility. */
+#board img.inline-fragment.tikz-image,
+#board .inline-rendered-fragment img.tikz-image,
+#board .math-inline-tikz img.tikz-image {
+  max-height:none;
+  max-width:100%;
+  padding:0;
+  vertical-align:middle;
+}
+
+/* Inline TikZ is a 10pt standalone graphic, but the board text can be 70pt.
+   JavaScript converts its native pixel width into font-relative em units.
+   Keep the proportional image height; never use a fixed 1.9em cap. */
+#board .inline-rendered-fragment img.tikz-image {
+  max-height:none;
+  max-width:100%;
+  height:auto;
+  object-fit:contain;
+  vertical-align:middle;
+}
+
+/* Large diagrams may be zoomed beyond the blackboard width using the figure slider.
+   The figure then provides local horizontal scrolling rather than losing text. */
+#board figure.tikz-figure, #board figure.blackboard-inline-figure {overflow-x:auto;overflow-y:visible}
+
+
+/* 2026-11-20: independent TikZ diagrams follow their cropped PDF drawing size.
+   Inline TikZ remains sized with the prose.  Never force a viewport-height cap. */
+#board figure.blackboard-wide-tikz,
+#board .rendered-tikz-block.blackboard-wide-tikz {
+  display:block;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:visible;
+}
+#board figure.blackboard-wide-tikz img.tikz-image,
+#board .rendered-tikz-block.blackboard-wide-tikz img.tikz-image {
+  display:block;
+  width:auto;
+  max-width:94%;
+  height:auto;
+  max-height:none;
+  margin:0 auto;
+  object-fit:contain;
+}
+#board .rendered-tikz-block .figure-size-controls {justify-content:flex-end}
+/* Smaller MathML large operators, without shrinking the rest of the formula. */
+#board math mo[data-blackboard-large-operator],
+.pinned-content math mo[data-blackboard-large-operator] {font-size:1.08em}
+/* Inline math which Pandoc left as TeX, replaced by MathJax on page load. */
+.blackboard-inline-math-fallback-rendered {display:inline;vertical-align:baseline}
+.blackboard-inline-math-fallback-rendered mjx-container {display:inline-block!important;margin:0 .075em}
+/* Editor and rendered note are mutually exclusive: no duplicate equations. */
+.memo-card.is-editing .memo-preview-wrap {display:none}
+.memo-card:not(.is-editing) .memo-preview-wrap {display:block}
+
+/* Bundled MathJax SVG includes a second, assistive MathML tree for screen
+   readers. It must be visually hidden or every memo formula is drawn twice.
+   Keep it in the accessibility tree rather than deleting the semantics. */
+mjx-assistive-mml {
+  position:absolute!important;
+  top:0!important;left:0!important;
+  width:1px!important;height:1px!important;
+  padding:0!important;margin:0!important;
+  overflow:hidden!important;
+  clip:rect(1px,1px,1px,1px)!important;
+  clip-path:inset(50%)!important;
+  white-space:nowrap!important;
+  border:0!important;
+}
+
+/* LaTeX tabular within an equation is rendered by TeX to a 2400px PDF raster;
+   display its PDF composition across the lecture board, without clipping. */
+#board .rendered-math-image-block img.tabular-math-image {
+  display:block;width:94%;max-width:100%;height:auto;margin:0 auto;padding:0;
+}
+
+/* LaTeX tabular rules, reconstructed from authored |, \hline and \cline. */
+#board .blackboard-ruled-table-wrap,.pinned-content .blackboard-ruled-table-wrap {
+  overflow-x:auto;max-width:100%;margin:1.2em auto;scrollbar-gutter:stable;
+}
+#board table.blackboard-ruled-table,.pinned-content table.blackboard-ruled-table {
+  width:max-content;min-width:0;max-width:none;border-collapse:collapse;
+  border-spacing:0;table-layout:auto;margin:0 auto;
+}
+#board .blackboard-ruled-table th,#board .blackboard-ruled-table td,
+.pinned-content .blackboard-ruled-table th,.pinned-content .blackboard-ruled-table td {
+  border:none;padding:.2em .4em;min-width:0;max-width:none;vertical-align:middle;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+}
+#board .blackboard-ruled-table .blackboard-hrule-top,
+.pinned-content .blackboard-ruled-table .blackboard-hrule-top {border-top:1.4px solid var(--ink)}
+#board .blackboard-ruled-table .blackboard-hrule-bottom,
+.pinned-content .blackboard-ruled-table .blackboard-hrule-bottom {border-bottom:1.4px solid var(--ink)}
+#board .blackboard-ruled-table .blackboard-vrule-left,
+.pinned-content .blackboard-ruled-table .blackboard-vrule-left {border-left:1.4px solid var(--ink)}
+#board .blackboard-ruled-table .blackboard-vrule-right,
+.pinned-content .blackboard-ruled-table .blackboard-vrule-right {border-right:1.4px solid var(--ink)}
+#board .blackboard-shortstack,.pinned-content .blackboard-shortstack{display:inline-block;text-align:center;white-space:nowrap}
+#board .crossref-link,.pinned-content .crossref-link {color:var(--accent);text-decoration:underline;text-underline-offset:.13em}
+#board .crossref-missing,.pinned-content .crossref-missing {color:#e76764;text-decoration:underline dotted}
+
+/* Two consecutive \hline commands create a true double rule (not a single line). */
+#board .blackboard-ruled-table .blackboard-hrule-double,
+.pinned-content .blackboard-ruled-table .blackboard-hrule-double {border-top:4px double var(--ink)}
+
+/* Controls for all block images, including proof/pinbox/math image blocks. */
+#board .blackboard-resizable-figure {max-width:100%;overflow-x:auto;overflow-y:visible;}
+#board .blackboard-resizable-figure > .figure-size-controls {display:flex;justify-content:flex-end;position:relative;z-index:1;}
+#board .blackboard-resizable-figure > img {height:auto;max-height:none;object-fit:contain;}
+#board .blackboard-resizable-figure .figure-size-controls {display:flex;align-items:center;gap:8px;margin:0 10px 10px 0;font:12px/1.4 system-ui,sans-serif;}
+#board .blackboard-resizable-figure .figure-size-controls button {border:1px solid var(--rule);border-radius:6px;padding:4px 8px;background:var(--page);color:var(--ink)}
+#board .blackboard-resizable-figure .figure-size-controls input {width:160px;}
+
+#board .numbered-math-block{position:relative;padding-right:3.5em;}
+#board .numbered-math-block>.blackboard-equation-number{position:absolute;right:.2em;top:50%;transform:translateY(-50%);font:normal .72em/1.4 var(--body-font-stack);color:var(--muted);white-space:nowrap;}
+#board math[id],#board .blackboard-appendix{scroll-margin-top:15vh;}
+
+/* 2026-11-20: math images are expressions, not independent illustrations.
+   Scale proportionally to body text without the previous full-width white
+   image panels. Keep the native PDF proportions, with local zoom controls. */
+#board .rendered-math-image-block img.rendered-math-image {
+  display:block;
+  max-width:none;
+  max-height:none;
+  margin:.15em auto;
+  padding:0;
+  object-fit:contain;
+}
+#board .rendered-math-image-block {
+  margin:var(--math-block-gap) 0;
+  padding:0;
+}
+#board .rendered-math-image-block:not(.blackboard-resizable-figure) > img {
+  max-width:100%;
+}
+#board .blackboard-colored-inline-math {
+  display:inline-flex;
+  align-items:baseline;
+  gap:0;
+  white-space:nowrap;
+  vertical-align:baseline;
+}
+#board .blackboard-colored-inline-math > math {
+  display:inline;
+  margin:0;
+  vertical-align:baseline;
+}
+#board .blackboard-tex-colorbox {
+  display:inline-flex;
+  align-items:baseline;
+  box-sizing:border-box;
+  padding:.04em .10em;
+  margin:0 .01em;
+  border-radius:0;
+  line-height:1.05;
+  white-space:nowrap;
+}
+#board .blackboard-tex-colorbox math { color:inherit; font-size:inherit; }
+
+/* Reveal the target of a LaTeX cross-reference after clicking its link. */
+#board .blackboard-ref-highlight {outline:2px solid var(--accent);outline-offset:5px;border-radius:4px}
+
+/* Author-defined LaTeX horizontal boxes, including nested minipages. */
+.blackboard-layout-row {display:flex;flex-flow:row nowrap;align-items:center;max-width:100%;min-width:0;width:100%;overflow-x:auto;margin:0.65em 0;box-sizing:border-box;scrollbar-width:thin;}
+.blackboard-layout-row > .blackboard-layout-cell {flex:0 0 var(--bb-layout-width,100%);width:var(--bb-layout-width,100%);min-width:0;box-sizing:border-box;overflow-x:auto;margin:0;padding:0.12em;}
+.blackboard-layout-row > .blackboard-layout-fill {flex:1 0 0px;min-width:0;}
+.blackboard-layout-row > .blackboard-layout-fixed {flex:0 0 var(--bb-layout-gap,0px);}
+.blackboard-layout-cell > :first-child {margin-top:0;}
+.blackboard-layout-cell > :last-child {margin-bottom:0;}
+.blackboard-layout-height {display:flex;flex-direction:column;justify-content:var(--bb-layout-inner-align,flex-start);}
+#board figure.blackboard-subfigure,.pinned-content figure.blackboard-subfigure {margin:0;padding:0.15em;border:0;background:transparent;border-radius:0;}
+#board .blackboard-layout-cell figure:not(.blackboard-subfigure),.pinned-content .blackboard-layout-cell figure:not(.blackboard-subfigure) {margin:0.2em 0;padding:0.2em;border:0;background:transparent;}
+.blackboard-layout-cell img {max-width:100%;height:auto;object-fit:contain;}
+#board .blackboard-layout-cell .blackboard-math-block,.pinned-content .blackboard-layout-cell .blackboard-math-block {max-width:100%;overflow-x:auto;}
+#board .blackboard-layout-cell .rendered-tikz-block {margin:0.2em 0;max-width:100%;}
+#board .blackboard-layout-caption,.pinned-content .blackboard-layout-caption {font-size:0.85em;text-align:center;margin:0.45em 0;padding:0;color:var(--muted);}
+.blackboard-layout-caption p {margin:0;}
+.blackboard-layout-caption-number {font-weight:600;}
+.blackboard-layout-table {margin:1em 0;}
+/* Center groups in an explicitly centered parent, without clipping overwide rows. */
+[style*="text-align:center"] > .blackboard-layout-row {justify-content:safe center;}
+#board figure.blackboard-layout-cell:not(.blackboard-subfigure),.pinned-content figure.blackboard-layout-cell:not(.blackboard-subfigure) {margin:0;padding:0.15em;border:0;background:transparent;border-radius:0;}

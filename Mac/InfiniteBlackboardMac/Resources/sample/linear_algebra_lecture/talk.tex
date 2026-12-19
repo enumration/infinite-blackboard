@@ -1,0 +1,525 @@
+% !TeX program = lualatex
+% Infinite Blackboard デモ：線型空間・部分空間・基底
+% 通常のLuaLaTeXコンパイルと、tools/convert.pyによるHTML変換の両方に対応。
+\documentclass[12pt,a4paper]{ltjsarticle}
+\usepackage{amsmath,amssymb,amsthm,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{definition}[theorem]{定義}
+\newtheorem{lemma}[theorem]{補題}
+\newtheorem{example}[theorem]{例}
+\newtheorem{proposition}[theorem]{命題}
+% HTML上のピン操作用。通常のPDFでは何もしない。
+\newcommand{\pin}[1]{}
+\newcommand{\unpin}[1]{}
+% HTMLでは折りたたまれる補足。PDFでは通常の文章として表示。
+\newenvironment{details}[1][詳細]{\par\medskip\noindent\textbf{#1}\par\begingroup\small}{\par\endgroup\medskip}
+\title{線型空間と基底}
+\author{学部1年生向け線型代数：定義・部分空間・有限次元性}
+\date{Infinite Blackboard 講義デモ}
+\usepackage{subcaption}
+\begin{document}
+\maketitle
+
+\section{導入：ベクトルの共通の構造}
+
+平面上の矢印、数列、多項式、関数などは異なる対象である。しかし、いずれも自然な\textbf{加法}と\textbf{スカラー倍}を持つ。これらに共通する法則を取り出したものが\textbf{線型空間}である。
+
+\subsection{幾何学的な例：ベクトルの加法}
+
+$u=(1,2)$、$v=(2,1)$とすると、$u+v=(3,3)$である。この演算は平行四辺形によって表せる。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=.83]
+\draw[gray!25,step=1] (-.4,-.4) grid (4.2,3.5);
+\draw[->] (-.5,0) -- (4.4,0) node[right] {$x$};
+\draw[->] (0,-.5) -- (0,3.7) node[above] {$y$};
+\draw[->,very thick,blue!75!black] (0,0) -- (1,2) node[above left] {$u$};
+\draw[->,very thick,red!75!black] (0,0) -- (2,1) node[below right] {$v$};
+\draw[dashed,blue!65] (2,1) -- (3,3);
+\draw[dashed,red!65] (1,2) -- (3,3);
+\draw[->,very thick] (0,0) -- (3,3) node[right] {$u+v$};
+\end{tikzpicture}
+\caption{TikZで描いたベクトルの加法。}\label{fig:sum}
+\end{figure}
+
+ベクトルが矢印ではなく多項式や関数であっても、「足してよい」「実数倍してよい」という構造を考えることができる。
+
+\section{線型空間の定義と例}
+
+\subsection{線型空間の公理}
+
+\begin{definition}[実線型空間]\label{def:vector-space}
+集合$V$に、任意の$u,v\in V$に対する和$u+v\in V$と、任意の$a\in\mathbb{R}$および$v\in V$に対するスカラー倍$av\in V$が定義されているとする。次の条件がすべて成り立つとき、$V$を\textbf{実線型空間}という。
+\begin{enumerate}
+\item 任意の$u,v,w\in V$について$(u+v)+w=u+(v+w)$。
+\item 任意の$u,v\in V$について$u+v=v+u$。
+\item ある$0_V\in V$が存在し、任意の$v\in V$について$v+0_V=v$。
+\item 任意の$v\in V$について$v+(-v)=0_V$を満たす$-v\in V$が存在する。
+\item 任意の$a\in\mathbb{R}$、$u,v\in V$について$a(u+v)=au+av$。
+\item 任意の$a,b\in\mathbb{R}$、$v\in V$について$(a+b)v=av+bv$。
+\item 任意の$a,b\in\mathbb{R}$、$v\in V$について$(ab)v=a(bv)$。
+\item 任意の$v\in V$について$1v=v$。
+\end{enumerate}
+\end{definition}
+
+\pin{def:vector-space}
+
+「ベクトル」は$V$の元を指す言葉であり、幾何学的な矢印であるとは限らない。スカラーは、ここでは実数とする。零ベクトル$0_V$は実数の$0$とは区別して書くことがある。
+
+\begin{details}[補足：線型空間の公理から従う基本公式]
+公理から、任意の$v\in V$について
+\begin{equation}
+0v=0_V,\qquad (-1)v=-v
+\end{equation}
+が従う。例えば$0v=(0+0)v=0v+0v$の両辺に$-(0v)$を加えると$0v=0_V$となる。また$v+(-1)v=(1+(-1))v=0v=0_V$である。
+\end{details}
+
+\subsection{例：座標、多項式、関数、行列}
+
+\begin{example}[座標の空間]
+\begin{equation}
+\mathbb{R}^n=\{(x_1,\ldots,x_n)\mid x_i\in\mathbb{R}\}
+\end{equation}
+は、成分ごとの加法とスカラー倍によって実線型空間になる。$\mathbb{R}^2$や$\mathbb{R}^3$は、特に図形として考えやすい。
+\end{example}
+
+\begin{example}[多項式の空間]
+\begin{equation}
+P_{\leq 2}=\{a+bx+cx^2\mid a,b,c\in\mathbb{R}\}
+\end{equation}
+は、通常の多項式の加法と実数倍によって実線型空間になる。零ベクトルは零多項式である。
+\end{example}
+
+\begin{example}[関数の空間]
+区間$[0,1]$上の実数値連続関数全体$C([0,1])$も実線型空間である。加法とスカラー倍は
+\begin{equation}
+(f+g)(x)=f(x)+g(x),\qquad (af)(x)=a f(x)
+\end{equation}
+で定義する。多項式と違って、無限に多くの異なる形の関数が含まれる。
+\end{example}
+
+\begin{example}[行列の空間]
+$m$行$n$列の実行列全体$M_{m,n}(\mathbb{R})$も実線型空間である。加法とスカラー倍は成分ごとに行う。
+\end{example}
+
+\begin{details}[補足：実数以外のスカラー]
+実数$\mathbb{R}$の代わりに複素数$\mathbb{C}$を使えば複素線型空間を定義できる。一般には体$K$上の線型空間を考える。本講義の証明は$\mathbb{R}$を任意の体$K$に置き換えても成立する。
+\end{details}
+
+\unpin{def:vector-space}
+
+\section{部分空間}
+
+\subsection{部分空間の定義と判定}
+
+\begin{definition}[部分空間]\label{def:subspace}
+実線型空間$V$の部分集合$W$について、$W$自身が$V$の加法とスカラー倍によって実線型空間になるとき、$W$を$V$の\textbf{部分空間}という。
+\end{definition}
+
+\begin{proposition}[部分空間の判定法]\label{prop:subspace-test}
+$W\subset V$が部分空間であるための必要十分条件は、次の二つである。
+\begin{enumerate}
+\item $0_V\in W$。
+\item 任意の$u,v\in W$、$a,b\in\mathbb{R}$について$au+bv\in W$。
+\end{enumerate}
+\end{proposition}
+
+\pin{prop:subspace-test}
+
+\begin{proof}
+$W$が部分空間ならば二つの条件は定義から従う。逆に二つの条件を仮定する。$a=b=1$とすれば加法について閉じており、$b=0$とすればスカラー倍について閉じている。特に$-u=(-1)u\in W$である。加法とスカラー倍の残りの公理は$V$で成立するので、その部分集合$W$にも引き継がれる。したがって$W$は部分空間である。
+\end{proof}
+
+\subsection{例：一次方程式が定める部分空間}
+
+\begin{example}[原点を通る平面]
+\begin{equation}
+W=\{(x,y,z)\in\mathbb{R}^3\mid x+y+z=0\}
+\end{equation}
+は$\mathbb{R}^3$の部分空間である。$u,v\in W$ならそれぞれの座標和は$0$であるから、$au+bv$の座標和も$0$になる。
+\end{example}
+
+\begin{example}[部分空間でない例]
+\begin{equation}
+U=\{(x,y,z)\in\mathbb{R}^3\mid x+y+z=1\}
+\end{equation}
+は零ベクトルを含まない。したがって部分空間ではない。
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.86\linewidth]{assets/subspace_lines.png}
+\caption{PNGの例：原点を通る直線と、原点を通らない直線。}\label{fig:affine-vs-linear}
+\end{figure}
+
+\begin{example}[多項式の部分空間]
+\begin{equation}
+W=\{f\in P_{\leq 2}\mid f(0)=0\}
+\end{equation}
+は部分空間である。$f(0)=g(0)=0$なら$(af+bg)(0)=0$だからである。一方、$f(0)=1$を満たす多項式全体は部分空間ではない。
+\end{example}
+
+\subsection{部分空間を作る操作}
+
+\begin{proposition}[部分空間の共通部分]
+$W_1,W_2$が$V$の部分空間ならば、$W_1\cap W_2$も$V$の部分空間である。
+\end{proposition}
+
+\begin{proof}
+$0_V$は$W_1$と$W_2$の両方に属するので共通部分に属する。また$u,v\in W_1\cap W_2$なら、任意の$a,b\in\mathbb{R}$について$au+bv$は両方の部分空間に属する。したがって\ref{prop:subspace-test}の条件を満たす。
+\end{proof}
+
+\unpin{prop:subspace-test}
+
+\section{一次結合・一次独立・基底}
+
+\subsection{一次結合と生成される部分空間}
+
+\begin{definition}[一次結合とspan]\label{def:span}
+$v_1,\ldots,v_r\in V$について、$a_1v_1+\cdots+a_rv_r$（$a_i\in\mathbb{R}$）を$v_1,\ldots,v_r$の\textbf{一次結合}という。その全体
+\begin{equation}
+\operatorname{span}(v_1,\ldots,v_r)=\left\{\sum_{i=1}^r a_iv_i\ \middle|\ a_i\in\mathbb{R}\right\}
+\end{equation}
+を、$v_1,\ldots,v_r$の張る部分空間という。空集合が張る部分空間は$\{0_V\}$と定める。
+\end{definition}
+
+\pin{def:span}
+
+\begin{proposition}
+$\operatorname{span}(v_1,\ldots,v_r)$は$V$の部分空間であり、$v_1,\ldots,v_r$をすべて含む部分空間のうち最小である。
+\end{proposition}
+
+\begin{proof}
+一次結合同士の一次結合は再び$v_1,\ldots,v_r$の一次結合であり、零ベクトルも含まれるから部分空間である。$v_1,\ldots,v_r$を含む任意の部分空間は、スカラー倍と加法について閉じているので、すべての一次結合を含む。
+\end{proof}
+
+\begin{example}[平面を張る二つのベクトル]
+$u=(1,0,1)$、$v=(0,1,1)$とすると
+\begin{equation}
+\operatorname{span}(u,v)=\{(s,t,s+t)\mid s,t\in\mathbb{R}\}
+\end{equation}
+である。これは$\mathbb{R}^3$内の平面$z=x+y$である。
+\end{example}
+
+\subsection{一次独立}
+
+\begin{definition}[一次独立]\label{def:independent}
+$v_1,\ldots,v_r\in V$について
+\begin{equation}
+a_1v_1+\cdots+a_rv_r=0_V
+\end{equation}
+が$a_1=\cdots=a_r=0$のときに限り成立するならば、$v_1,\ldots,v_r$は\textbf{一次独立}という。そうでなければ\textbf{一次従属}という。空集合は一次独立とする。
+\end{definition}
+
+\begin{example}[一次独立・従属の判定]
+$(1,0)$、$(0,1)$は一次独立である。一方、$(1,2)$、$(2,4)$は
+\begin{equation}
+2(1,2)-(2,4)=(0,0)
+\end{equation}
+という零でない係数の関係を持つため、一次従属である。
+\end{example}
+
+\begin{details}[確認：一次独立と零ベクトル]
+零ベクトルを含むベクトルの組は一次従属である。また、組の中に同じベクトルが2回現れれば一次従属である。
+\end{details}
+
+\unpin{def:span}
+
+\subsection{基底の定義}
+
+\begin{definition}[基底]\label{def:basis}
+$V$の有限個のベクトルの組$v_1,\ldots,v_n$が、$V$を張り、かつ一次独立であるとき、この組（またはその元からなる集合）を$V$の\textbf{基底}という。零空間$\{0_V\}$の基底は空集合である。
+\end{definition}
+
+\pin{def:basis}
+
+\begin{example}[標準基底]
+$\mathbb{R}^3$の$(1,0,0)$、$(0,1,0)$、$(0,0,1)$は基底である。また、$P_{\leq 2}$の$1,x,x^2$は基底である。
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=.88]
+\draw[->,gray] (-2.4,0) -- (3.2,0) node[right] {$x$};
+\draw[->,gray] (0,-1.7) -- (0,2.7) node[above] {$y$};
+\draw[->,very thick,blue!75!black] (0,0) -- (2,1) node[right] {$v_1$};
+\draw[->,very thick,red!75!black] (0,0) -- (-1,2) node[above] {$v_2$};
+\node[align=left,anchor=west] at (1.1,2.2) {$v_1,v_2$ は\\同一直線上にない};
+\end{tikzpicture}
+\caption{TikZの例：平面における一次独立な2本のベクトル。}\label{fig:basis-plane}
+\end{figure}
+
+\begin{proposition}[基底による表示の一意性]\label{prop:coordinates}
+$v_1,\ldots,v_n$が$V$の基底ならば、任意の$v\in V$は一意的に
+\begin{equation}
+v=a_1v_1+\cdots+a_nv_n
+\end{equation}
+と書ける。
+\end{proposition}
+
+\begin{proof}
+存在は基底が$V$を張ることから従う。二つの表示があれば、その差を取ることで
+\begin{equation}
+0_V=(a_1-b_1)v_1+\cdots+(a_n-b_n)v_n
+\end{equation}
+となる。一次独立性より各$a_i-b_i=0$であり、係数は一意的である。
+\end{proof}
+
+\unpin{def:basis}
+
+\section{有限次元線型空間には基底が存在する}
+
+\subsection{有限次元性の定義}
+
+\begin{definition}[有限次元線型空間]\label{def:finite-dimensional}
+有限個のベクトルで張ることができる線型空間を\textbf{有限次元線型空間}という。すなわち、ある$v_1,\ldots,v_n\in V$が存在して
+\begin{equation}
+V=\operatorname{span}(v_1,\ldots,v_n)
+\end{equation}
+となることである。ここでは$n=0$も許し、零空間は有限次元とする。
+\end{definition}
+
+\subsection{余分なベクトルを取り除く}
+
+\begin{lemma}[一次従属な生成系の縮小]\label{lem:remove}
+$v_1,\ldots,v_n$が$V$を張り、一次従属であるとする。このとき、ある$v_j$を取り除いても、残った$n-1$個のベクトルは$V$を張る。
+\end{lemma}
+
+\begin{proof}
+一次従属なので、すべては零でない$a_1,\ldots,a_n$に対して
+\begin{equation}
+a_1v_1+\cdots+a_nv_n=0_V
+\end{equation}
+が成立する。$a_j\ne 0$となる$j$を選ぶと
+\begin{equation}
+v_j=-\sum_{i\ne j}\frac{a_i}{a_j}v_i
+\end{equation}
+と書ける。したがって$v_j$を用いた一次結合は残りのベクトルの一次結合に書き直せるため、残りも$V$を張る。
+\end{proof}
+
+\subsection{基底の存在定理}
+
+\begin{theorem}[有限次元線型空間の基底の存在]\label{thm:basis-exists}
+任意の有限次元線型空間は基底を持つ。
+\end{theorem}
+
+\pin{thm:basis-exists}
+
+\begin{proof}
+$V$は有限次元であるから、有限の生成系$v_1,\ldots,v_n$がある。これが一次独立ならすでに基底である。一次従属なら、\ref{lem:remove}によってベクトルを一つ取り除いても張る性質が保たれる。新しい組が一次従属なら同じ操作を繰り返す。
+
+ベクトルの個数は操作のたびに1減り、最初に有限個しかなかったので、操作は必ず停止する。停止時の組は$V$を張り、一次独立でもあるから基底である。$V=\{0_V\}$の場合は空集合が基底となる。
+\end{proof}
+
+\begin{example}[具体的に生成系を縮める]
+$\mathbb{R}^2$の三つのベクトル
+\begin{equation}
+v_1=(1,0),\qquad v_2=(0,1),\qquad v_3=(1,1)
+\end{equation}
+は$\mathbb{R}^2$を張る。しかし$v_3=v_1+v_2$なので$v_3$を取り除いてよい。残った$v_1,v_2$が基底になる。
+\end{example}
+
+\begin{details}[補足：この証明のポイント]
+重要なのは、有限個の生成元から始めたことである。各段階で「張る」性質を保ちながら個数を減らせるため、有限回の操作だけで一次独立な生成系が得られる。一般の無限次元線型空間について同じ議論をそのまま適用することはできない。
+\end{details}
+
+\unpin{thm:basis-exists}
+
+\section{基底の濃度は一意に定まる}
+
+基底は一意ではない。例えば$\mathbb{R}^2$では、$(1,0),(0,1)$も$(1,1),(1,-1)$も基底である。しかし、いずれもベクトルの個数は2である。一般にも、この個数は不変になる。
+
+\subsection{一次独立な組は生成系より長くならない}
+
+\begin{lemma}[交換法による個数の不等式]\label{lem:exchange-count}
+$v_1,\ldots,v_n$が$V$を張り、$u_1,\ldots,u_m$が一次独立であれば、$m\leq n$である。
+\end{lemma}
+
+\pin{lem:exchange-count}
+
+\begin{proof}
+$v_1,\ldots,v_n$の中からベクトルを順に取り替えて、$u_1,\ldots,u_m$を組み込む。
+
+まず$u_1$は$v_1,\ldots,v_n$の一次結合である。$u_1\ne 0_V$なので、少なくとも一つの係数は零でない。対応する$v_j$を$u_1$で置き換えても、$v_j$を$u_1$と残りの$v_i$の一次結合として表せるので、全体を張る性質は保たれる。
+
+一般に、$k$個のベクトルを置き換えた段階で
+\begin{equation}
+u_1,\ldots,u_k,w_{k+1},\ldots,w_n
+\end{equation}
+が$V$を張っているとする。もし$k<m$なら、$u_{k+1}$はこの組の一次結合であり、
+\begin{equation}
+u_{k+1}=\sum_{i=1}^{k}a_i u_i+\sum_{j=k+1}^{n}b_j w_j
+\end{equation}
+と書ける。$u_1,\ldots,u_m$は一次独立であるから、$b_j$がすべて零ということはない。$b_j\ne 0$を満たすものを一つ選び、その$w_j$を$u_{k+1}$で置き換えると、再び$n$個のベクトルで$V$を張る。
+
+もし$m>n$なら、$n$回の置換後には$u_1,\ldots,u_n$だけで$V$を張ることになる。そのとき$u_{n+1}$はこれらの一次結合になり、一次独立性に反する。よって$m\leq n$である。
+\end{proof}
+
+\begin{details}[証明を具体例で確認]
+$\mathbb{R}^2$の生成系$v_1=(1,0)$、$v_2=(0,1)$に対し、$u_1=(1,1)$、$u_2=(1,-1)$を組み込む。$u_1=v_1+v_2$なので$v_1$を$u_1$で置換できる。さらに$u_2=u_1-2v_2$なので$v_2$を$u_2$で置換できる。最終的に$u_1,u_2$が生成系になる。これが一般の証明で行っている操作である。
+\end{details}
+
+\unpin{lem:exchange-count}
+
+\subsection{基底の濃度の一意性}
+
+\begin{theorem}[基底の濃度の一意性]\label{thm:basis-cardinality}
+有限次元線型空間$V$の任意の二つの基底は同じ個数のベクトルからなる。
+\end{theorem}
+
+\pin{thm:basis-cardinality}
+
+\begin{proof}
+$v_1,\ldots,v_n$と$u_1,\ldots,u_m$を$V$の二つの基底とする。$u_1,\ldots,u_m$は一次独立で、$v_1,\ldots,v_n$は$V$を張る。したがって\ref{lem:exchange-count}より$m\leq n$である。
+
+逆に、$v_1,\ldots,v_n$は一次独立で、$u_1,\ldots,u_m$は$V$を張るから、同じ補題より$n\leq m$である。ゆえに$m=n$である。
+\end{proof}
+
+\begin{definition}[次元]\label{def:dimension}
+有限次元線型空間$V$の基底のベクトルの個数を、$V$の\textbf{次元}といい、$\dim V$と書く。\ref{thm:basis-cardinality}により、この値は基底の選び方によらず一意に定まる。特に$\dim\{0_V\}=0$である。
+\end{definition}
+
+\begin{example}[次元の計算]
+\begin{equation}
+\dim\mathbb{R}^n=n,\qquad \dim P_{\leq 2}=3,\qquad \dim M_{2,2}(\mathbb{R})=4
+\end{equation}
+である。それぞれ標準的な基底を具体的に書くことで確かめられる。
+\end{example}
+
+\unpin{thm:basis-cardinality}
+
+\subsection{帰結：部分空間の次元}
+
+\begin{proposition}\label{prop:subspace-dim}
+$V$が有限次元で$W\subset V$が部分空間なら、$W$も有限次元であり、$\dim W\leq\dim V$である。
+\end{proposition}
+
+\begin{proof}
+$n=\dim V$とする。$W$に一次独立な組があり、それが$W$を張らなければ、$W$の元を一つ付け加えることで一次独立な組を長くできる。ところが\ref{lem:exchange-count}より、$V$の$n$個の基底を生成系として考えれば、$W$の一次独立な組の長さは$n$以下である。したがって高々$n$回の追加で$W$の基底が得られ、$\dim W\leq n$となる。$W=\{0_V\}$の場合は空集合を選べばよい。
+\end{proof}
+
+\section{復習と演習}
+
+\subsection{ここまでの論理の流れ}
+
+\begin{equation}
+\boxed{\text{有限生成}\ \Longrightarrow\ \text{基底が存在}\ \Longrightarrow\ \text{基底の個数が一意}}
+\end{equation}
+
+\textbf{基底の存在}は「一次従属な生成系から余分なベクトルを削る」ことで示した。\textbf{個数の一意性}は「一次独立なベクトルの組は生成系より長くなれない」ことから示した。二つは異なる論証である。
+
+\subsection{演習1：部分空間かどうか}
+
+$\mathbb{R}^3$の次の部分集合は部分空間か判定せよ。
+\begin{equation}
+A=\{(x,y,z)\mid x-y=0\},\qquad B=\{(x,y,z)\mid x-y=1\}
+\end{equation}
+
+\begin{details}[演習1の解答]
+$A$は部分空間である。零ベクトルを含み、$x-y=0$は一次結合について保たれる。一方、$B$は零ベクトルを含まないので部分空間ではない。
+\end{details}
+
+\subsection{演習2：多項式空間の基底}
+
+\begin{equation}
+W=\{f\in P_{\leq 3}\mid f(0)=0\}
+\end{equation}
+の基底を一組求め、その次元を答えよ。
+
+\begin{details}[演習2の解答]
+$f(0)=0$という条件は定数項が零であることに等しい。したがって$W=\operatorname{span}(x,x^2,x^3)$であり、$x,x^2,x^3$は一次独立なので基底となる。ゆえに$\dim W=3$である。
+\end{details}
+
+\subsection{演習3：交換法の意味}
+
+$\mathbb{R}^2$のベクトル$(1,2)$、$(2,1)$が基底であることを、一次独立性と生成性の両方から確かめよ。
+
+\begin{details}[演習3の解答]
+$a(1,2)+b(2,1)=(0,0)$は$a+2b=0$、$2a+b=0$を意味し、$a=b=0$である。したがって一次独立である。任意の$(x,y)$に対し$a+2b=x$、$2a+b=y$は解を持ち、具体的には$a=(2y-x)/3$、$b=(2x-y)/3$となるので$\mathbb{R}^2$を張る。よって基底である。
+\end{details}
+
+
+\section{図と表による復習}
+\subsection{一次独立性を左右で比較する}
+\noindent
+\begin{minipage}[t]{.46\linewidth}
+\textbf{一次独立な場合}
+
+$u=(1,0), v=(0,1)$ に対し
+\begin{equation*}
+a u+b v=0
+\end{equation*}
+ならば $a=b=0$ である。
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}
+\textbf{一次従属な場合}
+
+$u=(1,1), v=(2,2)$ に対し
+\begin{equation*}
+2u-v=0
+\end{equation*}
+という非自明な関係がある。
+\end{minipage}
+
+
+\subsection{小図の番号と参照：subfigure}
+図\ref{fig:layout-pair}の小図\subref{fig:layout-a}と\subref{fig:layout-b}は独立した参照先になる。
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{.46\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth,scale=.8]
+\draw[->] (-.3,0)--(2,0) node[right]{$x$};
+\draw[->] (0,-.3)--(0,2) node[above]{$y$};
+\draw[->,thick,blue] (0,0)--(1.4,0) node[below]{$u$};
+\draw[->,thick,red] (0,0)--(0,1.4) node[left]{$v$};
+\end{tikzpicture}
+\caption{一次独立}\label{fig:layout-a}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{.46\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth,scale=.8]
+\draw[->] (-.3,0)--(2,0) node[right]{$x$};
+\draw[->] (0,-.3)--(0,2) node[above]{$y$};
+\draw[->,thick,red] (0,0)--(1.6,1.6) node[above]{$v$};
+\draw[->,thick,blue] (0,0)--(.8,.8) node[left]{$u$};
+\end{tikzpicture}
+\caption{一次従属}\label{fig:layout-b}
+\end{subfigure}
+\caption{ベクトルの比較}\label{fig:layout-pair}
+\end{figure}
+
+\subsection{表の比較：subtable}
+表\ref{tab:layout-pair}の小表\subref{tab:layout-a}と\subref{tab:layout-b}を比較する。
+\begin{table}[htbp]
+\centering
+\begin{subtable}[t]{.45\linewidth}
+\centering
+\begin{tabular}{|c|c|c|}\hline
+ & $u$ & $v$\\\hline
+$x$ & 1 & 0\\
+$y$ & 0 & 1\\\hline
+\end{tabular}
+\caption{独立な列ベクトル}\label{tab:layout-a}
+\end{subtable}\hfill
+\begin{subtable}[t]{.45\linewidth}
+\centering
+\begin{tabular}{|c|c|c|}\hline
+ & $u$ & $v$\\\hline
+$x$ & 1 & 2\\
+$y$ & 1 & 2\\\hline
+\end{tabular}
+\caption{従属な列ベクトル}\label{tab:layout-b}
+\end{subtable}
+\caption{座標成分の比較}\label{tab:layout-pair}
+\end{table}
+
+\subsection{短い説明：parbox}
+\noindent
+\parbox[t]{.46\linewidth}{\textbf{左の表}\par 行列式は$1$。}\hfill
+\parbox[t]{.46\linewidth}{\textbf{右の表}\par 行列式は$0$。}
+
+
+\end{document}

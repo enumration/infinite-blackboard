@@ -1,0 +1,800 @@
+% !TeX program = lualatex
+% Infinite Blackboard: 操作と原稿作成のデモ
+\documentclass[12pt,a4paper]{ltjsarticle}
+\usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,tikz,tikz-cd}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{tikz-3dplot}
+\tdplotsetmaincoords{70}{110}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{definition}[theorem]{定義}
+\newtheorem{example}[theorem]{例}
+\newtheorem{remark}[theorem]{注意}
+\newcommand{\pin}[1]{}
+\newcommand{\unpin}[1]{}
+\newenvironment{pinbox}[1][固定メモ]{\par\medskip\noindent\textbf{#1}\par\begingroup}{\par\endgroup\medskip}
+\newenvironment{details}[1][詳細]{\par\medskip\noindent\textbf{#1}\par\begingroup\small}{\par\endgroup\medskip}
+\title{Infinite Blackboard: How to Use}
+\author{操作方法・LaTeX原稿・Pythonによるローカル変換}
+\date{macOS / Windows・TikZ・MathML・フォント・折りたたみ・ピン留め}
+\let\Im\relax
+\DeclareMathOperator{\Im}{Im}
+\usepackage{subcaption}
+\begin{document}
+\maketitle
+
+\section{この資料自体が操作用デモ}
+
+Infinite Blackboardは、LaTeXで書いた内容を\textbf{縦方向につながる1枚の黒板}として表示するためのフォーマットである。通常のスライドのページ切り替えはない。説明済みの内容は上方に残り、必要な定義・定理・図は固定ウィンドウとして画面内に残せる。
+
+\subsection{まず操作してみる}
+
+\begin{enumerate}
+\item マウスホイール、トラックパッド、上下キー、\texttt{j}/\texttt{k}でスクロールする。
+\item 右側の目次から見出しへ移動する。非表示の場合は上部の「目次」を押す。
+\item 各\texttt{section}/\texttt{subsection}の「折りたたむ」を押し、本文を閉じる。目次から閉じた節へ移動すると自動的に開く。
+\item 定義・定理・図の近くにある「固定」を押す。固定ウィンドウの見出し部分をドラッグして移動し、右下をドラッグして大きさを変える。
+\item 固定ウィンドウの「A−」「A+」で、そのウィンドウだけ文字を拡大・縮小する。
+\item 上部の「文字サイズ・本文幅」から本文とピンの文字サイズを変える。本文は12--70\,ptの範囲で設定できる。
+\item 同じ表示設定の「本文の右端位置」から、本文の横幅を画面幅の45--100\%に調整できる。左端はそのままで、右端を動かす。広げすぎて目次と重なる場合は値を小さくする。
+\item 同じパネル内の「詳細設定（配色・数式・参考文献・脚注）」を展開し、本文フォント・数式フォント、明暗切替、背景色・文字色・強調色、独立行の数式の上下余白を設定する。詳細設定は初期状態で閉じている。
+\item 参考文献・脚注のポップアップは詳細設定からまとめて、またはそれぞれ個別にON/OFFを切り替えられる。
+\item 「メモ＋」からメモウィンドウを作り、数式を入力する。メモは固定ウィンドウと同様に移動・サイズ変更できる。
+\item 図の付近にあるサイズ調整用のスライダーを操作し、図だけを拡大・縮小する。
+\item 「証明・詳細を展開」と「章をすべて閉じる」は別々の操作である。
+\end{enumerate}
+
+\begin{definition}[Pinとは]\label{def:pin-demo}
+Pinとは、本文の一部分（定義・定理・図など）を、スクロールとは独立して表示するための\textbf{移動・サイズ変更可能な固定ウィンドウ}である。
+\end{definition}
+
+\pin{def:pin-demo}
+
+この定義は\verb|\pin{def:pin-demo}|によって自動固定される。以下にスクロールしても固定表示は残る。必要な説明が終わったところで、\verb|\unpin{def:pin-demo}|により自動固定を終了する。
+
+\subsection{手動でピン留めできる環境（基本の9種類）}
+
+各ブロックの右下にある「固定」ボタンで、使用者が任意にピン留めできる。\textbf{基本的な手動固定対象は、次の9種類である。}さらに、原稿で宣言された\texttt{newtheorem}由来の独自定理環境も認識できる場合がある。
+
+\begin{itemize}
+\item \texttt{theorem}（定理）
+\item \texttt{definition}（定義）
+\item \texttt{proposition}（命題）
+\item \texttt{lemma}（補題）
+\item \texttt{corollary}（系）
+\item \texttt{example}（例）
+\item \texttt{remark}（注意・注記）
+\item \texttt{figure}（図：PNG画像やTikZ図を含む）
+\item \texttt{pinbox}（任意の文章・数式・画像をまとめる固定専用環境）
+\end{itemize}
+
+\begin{remark}[手動固定のテスト]\label{rem:manual-pin}
+この注意書きの「固定」をクリックして、移動・サイズ変更を試す。\textbf{手動固定には\texttt{\textbackslash label}は必須ではない}が、自動固定で使う場合には対象のラベルを指定する。
+\end{remark}
+
+\texttt{proof}、\texttt{details}、\texttt{section}、\texttt{subsection}、\texttt{equation}、\texttt{align}は、\textbf{現在の実装では手動ピン留めの対象ではない}。これらは折りたたみや数式表示のための構造である。通常の\verb|\includegraphics|や\texttt{tikzpicture}が\texttt{figure}の外にある場合にも、HTML変換器が図として包むことがある。確実に見出し・説明文とともに固定したい場合は\texttt{figure}環境を使用する。
+
+手動固定は画面の「固定」ボタンで行う。これに対して、\verb|\pin{rem:manual-pin}|および\verb|\unpin{rem:manual-pin}|は\textbf{スクロール位置による自動固定／解除}の命令であり、対象にはラベルが必要で、どちらも独立した行に記述する。
+
+\subsection{固定専用のpinbox環境}
+
+\texttt{pinbox}環境は、定理や図ではない任意のまとまりを固定したい場合に使用する。タイトルは任意で、\texttt{[タイトル]}を省略すると「固定メモ」となる。ブロックに「固定」ボタンが表示され、手動でピン留めできる。
+
+\begin{pinbox}[発表中に参照する等式]\label{pin:identity}
+この部分は定理ではなく、説明の途中で何度も参照したい計算式のメモである。
+\begin{equation}
+(a+b)^2=a^2+2ab+b^2
+\end{equation}
+定義、数式、PNGやTikZの図も必要に応じて同じ\texttt{pinbox}内に配置できる。
+\end{pinbox}
+
+このメモの「固定」を押し、見出しのドラッグ移動と右下のサイズ変更を試す。\verb|\label{pin:identity}|を付ければ、\verb|\pin{pin:identity}|と\verb|\unpin{pin:identity}|も利用できる。ラベルが不要なら\texttt{pinbox}内の\verb|\label|は省略してよい。
+
+\subsection{数式、証明、補足の表示}
+
+通常の数式はMathMLに変換される。たとえば
+\begin{equation}
+\sum_{j=1}^{n} j=\frac{n(n+1)}{2}
+\end{equation}
+のように書ける。\texttt{proof}環境はHTMLでは折りたたみ可能になる。
+
+\begin{theorem}[等差数列の和]\label{thm:sum}
+任意の正整数$n$について
+\begin{equation}
+1+2+\cdots+n=\frac{n(n+1)}{2}
+\end{equation}
+が成立する。
+\end{theorem}
+
+\begin{proof}
+$n=1$の場合は成り立つ。$n$で成り立つとすると
+\begin{align}
+\sum_{j=1}^{n+1}j&=\frac{n(n+1)}{2}+(n+1)\\
+&=\frac{(n+1)(n+2)}{2}
+\end{align}
+であり、数学的帰納法から従う。
+\end{proof}
+
+\begin{details}[補足：二通りの見方]
+左から$1,2,\ldots,n$、右から$n,n-1,\ldots,1$を加えると、各組の和は$n+1$となる。二つの総和を合わせて$n(n+1)$、元の総和はその半分である。
+\end{details}
+
+\unpin{def:pin-demo}
+
+
+\section{数式とフォントの使い方}
+
+\subsection{インライン数式と独立行の数式}
+
+通常の数式は原則としてMathMLに変換される。本文中には$a^2+b^2=c^2$のようなインライン数式を置ける。独立行には\texttt{equation}、\texttt{equation*}、\texttt{align}、\texttt{align*}が利用できる。番号を付けない表示の例は次のとおりである。
+\begin{equation*}
+\sum_{k=1}^{n}k=\frac{n(n+1)}2.
+\end{equation*}
+\begin{align*}
+(a+b)^2&=a^2+2ab+b^2,\\
+(a-b)^2&=a^2-2ab+b^2.
+\end{align*}
+\texttt{equation*}や\texttt{align*}は段落から独立したブロックとして表示される。PandocでMathMLへの変換に失敗した数式は、元のTeXを保った上でブラウザ内蔵のMathJaxによる再描画を試す。ただし、任意の独自マクロが必ず表示できるわけではない。
+
+\subsection{HTML上で本文と数式のフォントを変える}
+
+上部の「文字サイズ・本文幅」を開き、「詳細設定」を展開する。「本文のフォント」と「数式のフォント」は\textbf{別々に選択できる}。本文には「標準／ゴシック体／明朝体／Serif／Sans-serif」、数式には「標準／STIX Two Math／Latin Modern Math／Cambria Math」を用意している。実際に選んだフォントが使われるかは閲覧端末へのインストール状況に依存する。ここで、例えば次の数式の見え方を比較する。
+\begin{equation}
+\mathcal{F}(x)=\int_0^x e^{-t^2}\,dt,\qquad
+\mathbf{A} = \begin{pmatrix}1&2\\3&4\end{pmatrix}.
+\end{equation}
+
+数式フォントの切り替えはMathMLの数式に適用される。一方、TikZを含む数式は変換時にTeXから画像化されるため、\textbf{ブラウザ側のフォント設定では字体を変更できない}。本文・数式のサイズ調整はフォント選択と独立している。フォント設定を戻したいときは詳細設定の「フォントを初期化」を押す。
+
+\subsection{数式の上下余白とピン留め}
+
+「独立行の数式の上下余白」のスライダーは数式の前後の空きを変える。本文と固定ウィンドウそれぞれの文字サイズにも追従する。定理・証明の内部にある数式も対象である。表示上の数式が複雑で横幅を超えるときは、ブロック内で横スクロールできる場合がある。
+
+\section{図の扱い：PNGとTikZ}
+
+この章では、PNGと通常のTikZ図に加え、\textbf{数式に埋め込んだTikZ}も扱う。図は元の大きさと縦横比を基本とし、表示領域を超える場合のみ縮小する。HTML上では図ごとのスライダーで表示サイズを変えられる。
+
+\subsection{PNG画像を読み込む}
+
+PNGは\verb|\includegraphics|で読み込む。画像はLaTeX原稿と同じフォルダ内、またはその下の\texttt{assets/}などに配置する。\textbf{原稿フォルダを移動するときは画像も一緒に移動}する。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.82\linewidth]{assets/workflow.png}
+\caption{PNG画像の例：TeX原稿からHTMLを生成する処理の流れ。画像はHTMLに埋め込まれる。}\label{fig:workflow-png}
+\end{figure}
+
+\pin{fig:workflow-png}
+
+PNG図も同様に固定できる。ここで図を固定し、表示位置とウィンドウサイズを変えてみる。
+
+\subsection{TikZを原稿に直接書く}
+
+\texttt{tikzpicture}は、変換時にLaTeXで個別コンパイルし、PNGへ画像化される。原稿側には通常どおりTikZコードを書けばよい。例えば、次の有向グラフを描ける。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=30mm]
+\node[draw,rounded corners,minimum width=18mm,minimum height=9mm] (tex) {LaTeX};
+\node[draw,rounded corners,minimum width=18mm,minimum height=9mm,right=of tex] (svg) {TikZ図};
+\node[draw,rounded corners,minimum width=18mm,minimum height=9mm,right=of svg] (web) {HTML};
+\draw[->,thick] (tex) -- node[above,draw=none] {入力} (svg);
+\draw[->,thick] (svg) -- node[above,draw=none] {埋込} (web);
+\draw[->,dashed,bend right=30] (tex.south) to node[below,draw=none] {本文・数式} (web.south);
+\end{tikzpicture}
+\caption{TikZ画像の例：原稿とブラウザ表示の関係。}\label{fig:tikz-pipeline}
+\end{figure}
+
+\unpin{fig:workflow-png}
+
+\pin{fig:tikz-pipeline}
+
+TikZの標準変換は\texttt{LuaLaTeX → PDF → PNG}である。SVGにしたいときは変換コマンドに\verb|--tikz-format svg|を加える（\texttt{pdf2svg}・Inkscape・SVG対応の\texttt{pdftocairo}のいずれかを利用でき，いずれもない場合はPNGへ自動切替）。PNG変換には\texttt{pdftocairo}、macOSでは標準の\texttt{sips}も利用できる。TikZ画像の処理では\texttt{shell-escape}を有効にしない。
+
+\begin{details}[補足：TikZの対応範囲]
+この変換器は\texttt{tikzpicture}、\texttt{tikzcd}、\texttt{\textbackslash tikz}に対応する。ただし、\texttt{tikz-cd}などのパッケージ宣言や必要なTikZライブラリは原稿のプリアンブルに指定する。\texttt{pgfplots}や独自の外部化処理には、別のパッケージや対応が必要な場合がある。図の形式に依存して困った場合は、PDFではTikZを使用し、HTML用には別途PNGを指定する方法もある。
+\end{details}
+
+
+\subsection{3次元TikZ：tikz-3dplot}
+
+3次元の座標軸には\texttt{tikz-3dplot}パッケージを利用できる。原稿のプリアンブルに\verb|\usepackage{tikz-3dplot}|と\verb|\tdplotsetmaincoords{70}{110}|を指定し、図のオプションに\verb|tdplot_main_coords|を付ける。二つの角度は使用する図に合わせて指定する。変換器は元の指定を維持し、任意の視点を勝手に設定しない。
+
+\begin{tikzpicture}[tdplot_main_coords,scale=1.5,->]
+\draw (0,0,0)--(2,0,0) node[anchor=north east] {$x$};
+\draw (0,0,0)--(0,2,0) node[anchor=north west] {$y$};
+\draw (0,0,0)--(0,0,2) node[anchor=south] {$z$};
+\end{tikzpicture}
+
+\textbf{変換でキーが見つからないとき}は、プリアンブルにパッケージ名が書かれているか、\verb|\tdplotsetmaincoords|が指定されているかを確認する。図の描画では使用中の\texttt{standalone}クラスに必要なパッケージと図の設定だけを引き継ぐ。元の論文の\texttt{document class}や著者情報は変更しない。
+
+\subsection{数式内にTikZを埋め込む}
+
+インライン数式では、\texttt{\\tikz}命令で小さな図を式の一部として表示できる。例えば、次の$A\to\tikz[baseline=(N.base)]{\node[draw,circle,inner sep=1pt](N){$B$};}\to C$のような記述に対応する。
+
+\begin{equation*}
+ f(x)=\tikz[baseline=(N.base)]{\node[draw,rounded corners,inner sep=2pt](N){$x^2+1$};}.
+\end{equation*}
+
+\texttt{tikzpicture}環境も独立行の数式中に埋め込める。
+\begin{equation*}
+ A\longrightarrow\begin{tikzpicture}[baseline=-0.6ex,>=Stealth]
+ \node[draw,circle,inner sep=2pt](a) at (0,0){$X$};
+ \node[draw,circle,inner sep=2pt](b) at (1.7,0){$Y$};
+ \draw[->,thick](a)--(b);
+ \end{tikzpicture}\longrightarrow B.
+\end{equation*}
+
+可換図式には\texttt{tikz-cd}パッケージを読み込み、次のように記述する。
+\begin{tikzcd}[row sep=large,column sep=large]
+U \arrow[r,"f"] \arrow[d,"g"'] & V \arrow[d,"h"] \\
+W \arrow[r,"k"'] & Z
+\end{tikzcd}
+
+\textbf{TikZを含む数式は、数式全体を画像として描画する。}通常の数式はMathMLのままなので、この違いをフォント変更や拡大時に確認できる。画像化した数式ではブラウザで数式内の文字を検索・選択しにくくなる。LuaLaTeXで描画するため、\texttt{tikz-cd}やライブラリの宣言など、必要なプリアンブルを忘れないこと。
+
+\unpin{fig:tikz-pipeline}
+
+\section{通常のLaTeXと異なる点}
+
+\subsection{document class の選び方と対応状況}
+
+Infinite BlackboardのHTMLの外観は、原稿の\texttt{document class}ではなく、変換器が生成するCSSとJavaScriptで決まる。したがって、\texttt{ltjsarticle}以外のクラスで書いた原稿も変換対象にできる。ただし、\textbf{すべてのクラスやクラス独自の命令の完全な変換を保証するものではない}。
+
+\begin{itemize}
+\item \texttt{ltjsarticle}：このデモで使用している。LuaLaTeXによる日本語PDFの生成とHTMLへの変換を確認している。
+\item \texttt{article}：標準的な本文や\verb|\section|、数式を含む原稿に使用できる。日本語PDFを作る場合は、クラスに応じた日本語組版の設定が別途必要になることがある。
+\item \texttt{report}, \texttt{book}：標準的な本文の変換は可能な場合があるが、\verb|\chapter|の階層的な折りたたみは現在の実装では未対応である。
+\item \texttt{ltjsreport}, \texttt{ltjsbook}：基本的な本文の変換は可能と考えられるが、個別の動作検証は未実施であり、\verb|\chapter|の折りたたみにも未対応である。
+\item \texttt{jlreq}：基本的な本文を扱える可能性はあるが、クラス固有の命令とレイアウト設定は未検証である。
+\item \texttt{beamer}：\texttt{frame}などのスライド固有構造に対応していないため、現在は推奨しない。
+\end{itemize}
+
+新しく講演原稿を用意する場合は、通常\texttt{ltjsarticle}または\texttt{article}を選ぶ。例えばプリアンブルの先頭は次のように書ける。
+
+\begin{verbatim}
+\documentclass[12pt,a4paper]{ltjsarticle}
+% 英文の標準的な原稿では次の選択肢もある
+% \documentclass{article}
+\end{verbatim}
+
+\begin{details}[補足：既存原稿とTikZにおける注意点]
+既存の\texttt{report}や\texttt{book}原稿をHTMLへ変換するためだけに、直ちにクラスを変更する必要はない。ただし、\verb|\chapter|を含む場合は折りたたみの階層が完全には再現されない。さらに、TikZ画像の変換では\texttt{tikzpicture}を別の\texttt{standalone}文書でコンパイルするため、元の\texttt{document class}に依存するマクロ・設定がそのまま使えるとは限らない。特殊なクラスや独自マクロを多用する原稿では、まず短い原稿で変換を確認する。
+\end{details}
+
+
+\subsection{プリアンブルに追加するもの}
+
+本原稿は通常の\texttt{ltjsarticle}としてLuaLaTeXでコンパイルできる。HTML専用の操作は、PDFでは空操作となるようにプリアンブルで定義してある。
+
+\begin{verbatim}
+\newcommand{\pin}[1]{}
+\newcommand{\unpin}[1]{}
+\newenvironment{pinbox}[1][固定メモ]
+  {\par\medskip\noindent\textbf{#1}\par\begingroup}
+  {\par\endgroup\medskip}
+\newenvironment{details}[1][詳細]
+  {\par\medskip\noindent\textbf{#1}\par\begingroup\small}
+  {\par\endgroup\medskip}
+\end{verbatim}
+
+\texttt{section}と\texttt{subsection}の折りたたみには特別なコマンドは必要ない。\texttt{proof}も通常の\texttt{amsthm}環境のままでよい。
+
+\subsection{定理・図の自動固定}
+
+定義や定理、図に\verb|\label{...}|を付け、\verb|\pin{...}|と\verb|\unpin{...}|を\textbf{それぞれ独立した行}に書く。
+
+\begin{verbatim}
+\begin{theorem}\label{thm:sample}
+定理の本文。
+\end{theorem}
+
+\pin{thm:sample}  % 例示用コメント。実際には削除する
+ここから自動固定される。
+\unpin{thm:sample}  % 例示用コメント。実際には削除する
+\end{verbatim}
+
+上記の\texttt{\%}以降は説明用であり、実際には削除する。
+
+固定用の\verb|\pin{thm:sample}|と解除用の\verb|\unpin{thm:sample}|は、それぞれ独立した行に書く。
+
+\subsection{任意の説明を折りたたむ}
+
+\texttt{proof}は自動的に折りたためる。\texttt{details}は独自の環境で、証明以外の計算、余談、演習解答などを折りたたむために使う。開始と終了は独立した行に書き、\textbf{節の境界をまたがせない}。
+
+\begin{verbatim}
+\begin{details}[詳しい計算]
+計算の本文。
+\end{details}
+\end{verbatim}
+
+\subsection{変換で注意すること}
+
+\begin{itemize}
+\item 変換器はTeXエンジンそのものではない。HTML変換はPandocが担当するため、複雑な独自マクロをすべて解釈できるわけではない。
+\item 数式は\texttt{equation}, \texttt{equation*}, \texttt{align}, \texttt{align*}などを利用できる。変換後はブラウザのMathML表示機能を使う。
+\item TikZは\texttt{tikzpicture}、\texttt{tikzcd}、\texttt{\textbackslash tikz}を画像化する。数式の中にある場合は数式全体を画像にする。PNGは元ファイルをHTMLに埋め込む。
+\item \verb|\input| による分割で分割した原稿は、参照先を原稿フォルダから辿れる状態にする。相対パスで参照するファイルは、共有時にも原稿と一緒に保持する。
+\item 通常のPDFをコンパイルする場合は、\texttt{lualatex talk.tex}などを使用する。HTML変換は同梱の\texttt{tools/convert.py}を利用する。
+\end{itemize}
+
+
+\section{アプリを使わずにHTMLへ変換する準備}
+
+このデモに\textbf{macOSアプリは必要ない}。配布ZIP内の\texttt{tools/convert.py}をPythonで直接実行する。フォルダは次の構成である。
+
+\begin{verbatim}
+InfiniteBlackboard_HowToUse_Updated/
+  how_to_use/
+    talk.tex
+    talk.html
+    talk.pdf
+    assets/workflow.png
+  tools/
+    convert.py
+    controls.js
+    style.css
+    vendor/ (同梱ライブラリ)
+  README.md
+\end{verbatim}
+
+以下では、\textbf{この\texttt{README.md}があるフォルダ}を作業ディレクトリとして使う。\texttt{talk.tex}単独ではPNG素材を読み込めないため、\texttt{assets/}も同じ構成のまま保存する。
+
+\subsection{必要なソフトウェア}
+
+\begin{enumerate}
+\item \textbf{Python 3.9以上}：\texttt{tools/convert.py}の実行に使う。
+\item \textbf{Pandoc}：LaTeXの本文・数式をHTMLへ変換する。
+\item \textbf{beautifulsoup4}：変換器に同梱している。新たに\texttt{pip install}する必要はない。
+\item \textbf{LuaLaTeX・TikZ・standalone}：\texttt{tikzpicture}を含む原稿を変換する場合に必要。日本語PDFを作る場合にはLuaTeX-jaも必要。
+\item \textbf{PDFから画像への変換ツール}：TikZのPNG出力では\texttt{pdftocairo}を利用できる。macOSは標準の\texttt{sips}でも代用可能。Windowsでは\texttt{pdftocairo.exe}を用意する。
+\end{enumerate}
+
+\textbf{TikZを含まない原稿}なら、通常はPython・PandocだけでHTMLを生成できる。このデモ自身にはTikZが含まれるため、LuaLaTeXと画像変換ツールも必要になる。SVG出力には\texttt{pdf2svg}・Inkscape・SVG対応の\texttt{pdftocairo}を利用でき，SVG用ツールがない場合はPNGへ自動切替する。
+
+\begin{details}[公式の導入先と注意点]
+Python: \texttt{python.org}、Pandoc: \texttt{pandoc.org}、TeX Live: \texttt{tug.org/texlive}、MacTeX: \texttt{tug.org/mactex}。WindowsのPopplerについては、信頼できる配布元から\texttt{pdftocairo.exe}を入手する必要がある。新たなソフトウェアをインストールする前に、既存のものが使えるか確かめる。Python変換器自体に管理者権限は不要である。
+\end{details}
+
+\section{macOS：Pythonによるローカル変換}
+
+\subsection{ツールの確認}
+
+ターミナルで次を実行する。すでに存在するツールは再インストールしない。
+
+\begin{verbatim}
+python3 --version
+pandoc --version
+lualatex --version
+command -v pdftocairo
+command -v sips
+\end{verbatim}
+
+\texttt{lualatex}はこのデモのTikZ図に必要である。macOSでは\texttt{pdftocairo}がなくても、\texttt{sips}を利用できる場合がある。\texttt{lualatex}の出力が古いTeX Liveを示す場合は、使用するバージョンを確認する。
+
+\subsection{Python環境を確認する}
+
+Python用の追加依存パッケージは同梱しているため、仮想環境の構築や\texttt{pip install}は必須ではない。システムにインストールされたPython 3から変換できる。
+
+\subsection{HTMLに変換して表示する}
+
+\begin{verbatim}
+python3 tools/convert.py how_to_use/talk.tex
+open how_to_use/talk.html
+\end{verbatim}
+
+成功すると\texttt{how\_to\_use/talk.html}が再生成される。CSS・JavaScript・PNG・TikZ画像・数式はHTML内に埋め込まれるため、\textbf{完成したHTMLは単独で共有できる}。
+
+\subsection{自動再生成と図の設定}
+
+\begin{verbatim}
+python3 tools/convert.py how_to_use/talk.tex --watch
+\end{verbatim}
+
+原稿を保存するとHTMLを再生成する。ブラウザの更新は手動で行う。停止は\texttt{Ctrl+C}。図のPNG出力解像度を上げる場合は\verb|--tikz-dpi 300|を、SVGを指定する場合は\verb|--tikz-format svg|を追加する。
+
+\section{Windows：Pythonによるローカル変換}
+
+\subsection{ツールの確認}
+
+Windowsでは\textbf{PowerShell}を使用する。Python・Pandoc・TeX Liveなどをインストールしたら、新しいPowerShellを起動し、次を確認する。
+
+\begin{verbatim}
+py -3 --version
+pandoc --version
+lualatex --version
+pdftocairo -v
+\end{verbatim}
+
+\texttt{py}コマンドが存在しない場合は\texttt{python}を利用する。\texttt{pdftocairo}が見つからないときは、Popplerの\texttt{pdftocairo.exe}があるディレクトリを\texttt{PATH}に追加する必要がある。\textbf{PowerShellの実行ポリシーを変更する必要はない}。
+
+\subsection{Pythonを準備する}
+
+ZIPを解凍して\texttt{README.md}があるフォルダを開き、エクスプローラーのアドレスバーで\texttt{powershell}と入力する。Python用の追加ライブラリは同梱しているので、仮想環境と\texttt{pip install}は不要である。
+
+\subsection{HTMLへ変換する}
+
+\begin{verbatim}
+py -3 .\tools\convert.py .\how_to_use\talk.tex
+\end{verbatim}
+
+生成後の\texttt{how\_to\_use/talk.html}をブラウザで開く。原稿を保存するたびに変換したい場合は、同じコマンドの末尾に\texttt{--watch}を追加する。
+
+\begin{details}[Windowsでのエラー対処]
+\texttt{pandoc}が見つからない場合はインストール後にPowerShellを開き直す。\texttt{lualatex}のエラーはTeX Liveの環境と\texttt{standalone}・TikZの導入状況を確認する。PNG画像生成に失敗する場合は、\texttt{pdftocairo.exe}のPATHを確認する。変換器は一般のTeXコンパイラではないため、独自マクロや特殊なTikZコードには個別対応が必要になる。Windowsでの変換は環境差があるため、まず同梱デモで確認する。
+\end{details}
+
+\section{PDFのコンパイルと共有}
+
+通常のPDFが必要な場合は、LaTeX原稿があるディレクトリをカレントディレクトリにしてLuaLaTeXを実行する。これはHTMLの変換とは独立している。
+
+\begin{verbatim}
+cd how_to_use
+lualatex talk.tex
+lualatex talk.tex
+\end{verbatim}
+
+WindowsのPowerShellでも同様に\texttt{cd .\\how\_to\_use}としてから実行できる。HTMLは原則として\texttt{talk.html}だけで共有できるが、\textbf{再編集や再変換}のためには\texttt{talk.tex}、\texttt{assets/}、\texttt{tools/}をまとめて共有する。
+
+\section{実際に編集してみる}
+
+\subsection{最初の練習}
+
+\begin{enumerate}
+\item この文の直後に\texttt{subsection}を新たに作り、目次に追加されることを確認する。
+\item 定理\ref{thm:sum}の周辺に\verb|\pin{thm:sum}|と\verb|\unpin{thm:sum}|を追加し、自動固定を試す。
+\item \texttt{assets/workflow.png}の代わりに別のPNGを読み込む。
+\item TikZ図の矢印やノードの配置を変えて再生成する。
+\end{enumerate}
+
+\begin{details}[操作確認のチェックリスト]
+スクロール／目次からの移動／section・subsectionの開閉／証明・補足の開閉／定理や図の固定／ピンのドラッグとサイズ変更／図のサイズ調整／独立メモの作成と数式入力／引用・脚注ポップアップのON/OFF／本文・数式フォントの切り替え／数式余白・配色の変更を順に確認する。
+\end{details}
+
+
+
+\section{統合した機能デモ}
+
+\subsection{DisplayFixes}
+
+
+\subsection{インライン数式の変換}
+次の数式には，Pandocの解析を妨げるがTeXでは合法な命令 \texttt{\textbackslash relax} が含まれています．元のTeXを変更せず，HTMLで数式として表示します．
+
+The quotient $\mathbb{K}^E/\relax\alpha$ and the Gale vectors $\{\beta_i \in \mathbb{K}^E/\relax\alpha \mid i\in E\}$.
+
+\subsection{大型演算子の大きさ}
+以下の式は文字だけを極端に小さくせず，直和記号の過度な拡大を防ぎます．
+\begin{equation}
+ D_S = D_E + \bigoplus_{i\in E\setminus S} W/H_i.
+\end{equation}
+
+\subsection{独立したTikZ図（初期幅94\%）}
+短いTikZ図でも元のPDFの物理幅に縛られず，本文領域いっぱい近くに表示されます．
+\begin{tikzpicture}[>=stealth]
+  \node[draw,rounded corners,minimum width=24mm,minimum height=10mm] (a) at (0,0) {Start};
+  \node[draw,rounded corners,minimum width=24mm,minimum height=10mm] (b) at (3.4,0) {Finish};
+  \draw[->,thick] (a) -- node[above] {$f$} (b);
+\end{tikzpicture}
+
+\subsection{メモ内数式の確認}
+上部の「メモ」から新しいメモを作り，入力欄へ \texttt{\$a+b=c\$} または \verb|$$a^2+b^2=c^2$$| を入力して「表示」を押してください．編集モードでは入力欄だけ，表示モードでは描画された数式だけが表示されます．
+
+
+\subsection{FontAndMetadata}
+
+
+\subsection{本文と数式のフォント}
+この原稿では，日本語の文章，alphabet と numbers，および数式が混在する．
+HTML版の左上にある設定を開き，\textbf{詳細設定}にある「本文のフォント」および「数式のフォント」を切り替えて表示を比較する．
+\begin{equation*}
+T(x+y)=T(x)+T(y),\qquad T(\lambda x)=\lambda T(x).
+\end{equation*}
+\begin{theorem}
+有限次元線型空間$V$の任意の二つの基底の濃度は等しい．
+\end{theorem}
+\begin{proof}[$\mathbb{R}$上の簡単な確認]
+一次独立と生成系の性質を用いる．
+\begin{align*}
+\dim V &=n,\\
+\operatorname{span}\{e_1,\ldots,e_n\}&=V.
+\end{align*}
+\end{proof}
+\subsection{TikZと数式の違い}
+通常のMathML数式はHTMLのフォント設定に従う．一方，次のTikZ入り数式はLaTeXで画像化され，フォント選択では変更されない．
+\begin{equation*}
+A\xrightarrow{f}\tikz[baseline=(N.base)]{\node[draw,circle,inner sep=2pt](N){$B$};}.
+\end{equation*}
+\begin{tikzcd}
+A\arrow[r,"f"] & B
+\end{tikzcd}
+
+
+\subsection{MathPlacement}
+
+
+\subsection{Proof environment}
+\begin{proof}[Identity]
+Before the aligned formula.
+\begin{align*}
+(a+b)^2 &= a^2+2ab+b^2\\
+(a-b)^2 &= a^2-2ab+b^2.
+\end{align*}
+After the aligned formula.
+\end{proof}
+\subsection{List item}
+\begin{itemize}
+\item First item, with independent mathematics:
+\begin{equation*}
+\sum_{i=1}^n i = \frac{n(n+1)}{2}.
+\end{equation*}
+\item Last item.
+\end{itemize}
+\subsection{Centered environment}
+\begin{center}
+\begin{align*}
+\det\begin{pmatrix}a&b\\c&d\end{pmatrix} &= ad-bc.
+\end{align*}
+\end{center}
+\subsection{Text around mathematics}
+Before formula \begin{equation*} x^2+y^2=z^2.\end{equation*} After formula.
+
+
+\subsection{ProofRegression}
+
+\subsection{Nested proof}
+\begin{theorem}
+For all real numbers $x,y$, the identity below holds.
+\begin{proof}[Proof by direct calculation]
+Suppose $x,y\in\mathbb{R}$. Expanding both sides gives
+\begin{equation*}
+(x+y)^2=x^2+2xy+y^2.
+\end{equation*}
+This is the claimed identity. The entire paragraph must remain in the proof body.
+\end{proof}
+\end{theorem}
+
+
+\subsection{TabularMath}
+
+\subsection{Table inside equation}
+The diagram and two paths are given by
+\begin{equation*}
+\begin{tabular}{|c|c|c|c|}\cline{4-4}
+\multicolumn{2}{c}{}&\quad&\quad\\ \hline
+\quad&\multicolumn{2}{c}{}\\ \cline{1-1}
+\quad&\multicolumn{2}{c}{}\\ \cline{1-1}
+\end{tabular},\qquad
+\begin{aligned} P&=(\nu,\epsilon,\nu),\\ Q&=(\epsilon,\nu,\epsilon).\end{aligned}
+\end{equation*}
+
+
+\subsection{TikZ3D}
+
+\subsection{3D TikZ}
+\begin{tikzpicture}[tdplot_main_coords,scale=1.4,->]
+\draw (0,0,0)--(2,0,0) node[anchor=north east] {$x$};
+\draw (0,0,0)--(0,2,0) node[anchor=north west] {$y$};
+\draw (0,0,0)--(0,0,2) node[anchor=south] {$z$};
+\end{tikzpicture}
+
+
+\subsection{TikZInMath}
+
+
+\subsection{目的}
+この原稿は，インラインの \texttt{\\tikz}，数式中の \texttt{tikzpicture}，および \texttt{tikzcd} を含む講演資料を実演するためのものである．HTMLの生成時にはTikZを画像化する．通常の数式はMathMLで出力する．
+
+\subsection{インライン数式中のTikZ}
+写像の値を視覚的に強調する例を考える．
+\begin{equation}
+ f(x)=x^2 \quad \text{and} \quad x\longmapsto\tikz[baseline=(N.base)]{\node[draw,rounded corners,inner sep=2pt] (N) {$f(x)$};}.
+\end{equation}
+次に，本文の行の中でも $a+\tikz[baseline=(N.base)]{\node[draw,circle,inner sep=1pt] (N) {$b$};}+c$ と書ける．
+
+\subsection{独立行数式の中のTikZ}
+\subsection{equation*環境}
+\begin{equation*}
+ V = \tikz[baseline=(N.base)]{\node[draw,rectangle,inner sep=3pt] (N) {$\operatorname{span}\{v_1,v_2\}$};}.
+\end{equation*}
+\subsection{align*環境}
+\begin{align*}
+ u &= v+w,\\
+ T(u) &= \tikz[baseline=(N.base)]{\node[draw,rounded corners,inner sep=2pt] (N) {$T(v)+T(w)$};}.
+\end{align*}
+
+\subsection{数式中のtikzpicture}
+\begin{equation*}
+ A \longrightarrow \begin{tikzpicture}[baseline=-0.6ex,>=Stealth]
+ \node[draw,circle,inner sep=2pt] (a) at (0,0) {$X$};
+ \node[draw,circle,inner sep=2pt] (b) at (1.6,0) {$Y$};
+ \draw[->,thick] (a) -- (b);
+\end{tikzpicture} \longrightarrow B.
+\end{equation*}
+
+\subsection{tikzcdによる可換図式}
+\begin{tikzcd}[row sep=large,column sep=large]
+U \arrow[r,"f"] \arrow[d,"g"'] & V \arrow[d,"h"] \\
+W \arrow[r,"k"'] & Z
+\end{tikzcd}
+この可換図式は通常の数式記号をノードに持ち，HTMLでは独立した図として表示される．
+
+\subsection{通常のtikzpictureと図のサイズ}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9,>=Stealth]
+\draw[->] (-0.2,0)--(4.2,0) node[right] {$x$};
+\draw[->] (0,-0.2)--(0,2.7) node[above] {$y$};
+\draw[thick,blue!65!black] (0,0) -- (3.5,2) node[above] {$v$};
+\draw[thick,red!65!black] (0,0) -- (1.4,2.3) node[above] {$w$};
+\end{tikzpicture}
+\caption{普通のTikZ図．HTML側で図の大きさを変更できる．}
+\end{figure}
+
+\subsection{変換上の注意}
+TikZを含む数式は，数式全体を画像にして描画するため，MathMLの数式とは挙動が異なる．特に，この原稿をそのままLuaLaTeXでもコンパイルできるよう，\texttt{tikzcd}は独立した環境として記述している．プリアンブルにあるTikZライブラリの指定はHTML変換時にも使用される．
+
+
+\subsection{TikZMacroCompatibility}
+
+
+\subsection{TikZ and math operators}
+The operator appears in a TikZ node below; the ordinary formula is $\operatorname{Im}(A)$.
+\begin{tikzpicture}[>=Stealth,node distance=1.5cm]
+\node[draw,rounded corners] (a) {$V$};
+\node[draw,rounded corners,right=of a] (b) {$\Im(A)$};
+\node[draw,rounded corners,right=of b] (c) {$V/\Im(A)$};
+\draw[->] (a)--(b);
+\draw[->] (b)--(c);
+\end{tikzpicture}
+\subsection{Large diagram}
+To verify zooming, set the size control above 100%. The figure should permit horizontal scrolling rather than shrinking the labels.
+\begin{tikzpicture}[>=Stealth]
+\foreach \i in {0,...,8} {\node[draw,circle,minimum size=11mm] (v\i) at (\i*1.8,0) {$x_{\i}$};}
+\foreach \i in {0,...,7} {\pgfmathtruncatemacro{\j}{\i+1}\draw[->] (v\i)--(v\j);}
+\end{tikzpicture}
+
+
+\subsection{ConversionFallback：未対応コマンドの扱い}
+次の例はコンパイル不能なTeXを直接実行するのではなく，変換器が元の数式ソースを保持して警告することを説明するものである．
+\begin{verbatim}
+\unknownmacro{X}
+\unknowncommand{z}
+citep(absent)
+\end{verbatim}
+
+
+\section{相互参照・cases・gather・Appendix}
+\subsection{数式番号と参照リンク}
+\begin{equation}\label{eq:blackboard-review}
+  f(x)=x^2+1.
+\end{equation}
+式\eqref{eq:blackboard-review}は，番号への内部リンクとして表示される．
+\begin{gather}\label{eq:blackboard-piecewise}
+ g(x)=\begin{cases}
+ x^2 & x\geq0,\\
+ -x^2 & x<0.
+ \end{cases}
+\end{gather}
+式\eqref{eq:blackboard-piecewise}にはgatherとcasesが含まれる．
+
+
+
+\subsection{cases*（条件欄のtext mode）}
+\texttt{mathtools}の\texttt{cases*}では、右列がtext modeになるため、通常の\texttt{cases}と異なる処理が必要になる。インラインの例は $f(x)=\begin{cases*}x & if $x>0$ \\ 0 & otherwise\end{cases*}$ である。
+\begin{equation*}
+ h(x)=\begin{cases*} x^2 & if $x\geq 0$ \\ -x & otherwise \end{cases*}
+\end{equation*}
+これらの数式は元のLaTeXを保持してPDF経由で描画し、条件欄の文字を失わない。
+
+\subsection{色付きの数式と\texttt{\textbackslash colorbox}}
+数式中の背景色はMathMLでは再現できない場合があるため，必要に応じてLaTeXから高解像度のPNGへ変換する．
+具体例として $1\colorbox{black}{\textcolor{white}{1}}0$ および $\colorbox{yellow}{$x+y$}$ を示す．
+
+
+\section{横並びのレイアウト：minipage・subfigure・subtable・parbox}
+\subsection{文章と図を並べる：minipage}
+\texttt{minipage} の幅を本文幅に対する割合で指定する。左側は48\%、右側は46\%。間の余白は\verb|\hfill|で調整し、上端を揃える。
+
+\noindent
+\begin{minipage}[t]{.48\textwidth}
+\textbf{文章と数式}
+
+二次関数 $f(x)=x^2$ のグラフを右に示す。頂点は原点である。
+\begin{equation*}
+f(-x)=f(x).
+\end{equation*}
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\textwidth}
+\centering
+\begin{tikzpicture}[scale=.65]
+\draw[->] (-2,0)--(2,0) node[right]{$x$};
+\draw[->] (0,-.4)--(0,3) node[above]{$y$};
+\draw[blue,thick,domain=-1.6:1.6,samples=60] plot (\x,{\x*\x});
+\end{tikzpicture}
+\end{minipage}
+
+以下は\texttt{subcaption}パッケージによる小図・小表の例である。
+
+\subsection{小図の番号と参照：subfigure}
+図\ref{fig:layout-pair}の小図\subref{fig:layout-a}と\subref{fig:layout-b}は独立した参照先になる。
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{.46\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth,scale=.8]
+\draw[->] (-.3,0)--(2,0) node[right]{$x$};
+\draw[->] (0,-.3)--(0,2) node[above]{$y$};
+\draw[->,thick,blue] (0,0)--(1.4,0) node[below]{$u$};
+\draw[->,thick,red] (0,0)--(0,1.4) node[left]{$v$};
+\end{tikzpicture}
+\caption{一次独立}\label{fig:layout-a}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{.46\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth,scale=.8]
+\draw[->] (-.3,0)--(2,0) node[right]{$x$};
+\draw[->] (0,-.3)--(0,2) node[above]{$y$};
+\draw[->,thick,red] (0,0)--(1.6,1.6) node[above]{$v$};
+\draw[->,thick,blue] (0,0)--(.8,.8) node[left]{$u$};
+\end{tikzpicture}
+\caption{一次従属}\label{fig:layout-b}
+\end{subfigure}
+\caption{ベクトルの比較}\label{fig:layout-pair}
+\end{figure}
+
+\subsection{表の比較：subtable}
+表\ref{tab:layout-pair}の小表\subref{tab:layout-a}と\subref{tab:layout-b}を比較する。
+\begin{table}[htbp]
+\centering
+\begin{subtable}[t]{.45\linewidth}
+\centering
+\begin{tabular}{|c|c|c|}\hline
+ & $u$ & $v$\\\hline
+$x$ & 1 & 0\\
+$y$ & 0 & 1\\\hline
+\end{tabular}
+\caption{独立な列ベクトル}\label{tab:layout-a}
+\end{subtable}\hfill
+\begin{subtable}[t]{.45\linewidth}
+\centering
+\begin{tabular}{|c|c|c|}\hline
+ & $u$ & $v$\\\hline
+$x$ & 1 & 2\\
+$y$ & 1 & 2\\\hline
+\end{tabular}
+\caption{従属な列ベクトル}\label{tab:layout-b}
+\end{subtable}
+\caption{座標成分の比較}\label{tab:layout-pair}
+\end{table}
+
+\subsection{短い説明：parbox}
+\noindent
+\parbox[t]{.46\linewidth}{\textbf{左の表}\par 行列式は$1$。}\hfill
+\parbox[t]{.46\linewidth}{\textbf{右の表}\par 行列式は$0$。}
+
+
+\subsection{三列と入れ子}
+\noindent
+\parbox[t]{.29\linewidth}{\raggedright\textbf{定義}\par $x\in\mathbb{R}$.}\hfill
+\parbox[t]{.29\linewidth}{\raggedright\textbf{計算}\par $x+x=2x$.}\hfill
+\parbox[t]{.29\linewidth}{\raggedright\textbf{例}\par $x=3$なら$2x=6$.}
+
+次はminipageの内部に二つのparboxを入れた例である。内側の幅は外側の箱を基準にする。
+
+\noindent
+\begin{minipage}[t]{.58\linewidth}
+\textbf{入れ子}
+
+\parbox[t]{.45\linewidth}{左：$a+b$}\hfill
+\parbox[t]{.45\linewidth}{右：$b+a$}
+\end{minipage}\hfill
+\begin{minipage}[t]{.36\linewidth}
+加法の交換法則により、左右の値は等しい。
+\end{minipage}
+
+
+\appendix
+\section{補足資料とAppendix参照}\label{app:blackboard-notes}
+この節はAppendix Aとして表示される．付録への参照\ref{app:blackboard-notes}と式\eqref{eq:blackboard-review}の内部リンクを確認する．
+
+\end{document}
