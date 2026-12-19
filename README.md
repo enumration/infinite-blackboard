@@ -33,7 +33,7 @@ Macでは、原稿フォルダを選んで変換できるアプリ版も用意�
 Xcode Command Line Tools、Python 3、Pandocを用意し、リポジトリのルートから実行します。
 
 ```sh
-cd InfiniteBlackboardMac
+cd Mac/InfiniteBlackboardMac
 bash make-app.command
 ```
 
