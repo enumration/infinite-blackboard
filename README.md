@@ -48,7 +48,7 @@ bash make-app.command
 
 ## 開発について
 
-Infinite Blackboard のコードは、ChatGPTを使って作成しました。
+Infinite Blackboard のコードとサンプルファイルは、ChatGPTを使って作成しました。
 
 ## ライセンス
 
