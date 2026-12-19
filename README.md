@@ -23,3 +23,14 @@ python3 Manual/tools/convert.py Manual/demo/how_to_use/talk.tex -o talk.html
 - [線形代数の講演資料](Manual/demo/linear_algebra_lecture/)
 
 各フォルダに `.tex`、変換済みの `.html`、比較用の `.pdf` が入っています。変換済みHTMLをダウンロードすれば、変換器を入れる前に表示を試せます。
+
+## macOSアプリ版（ソース）
+
+Macでは、原稿フォルダを選んで変換できるアプリ版も用意しています。現在はビルド済みアプリではなく、ソースを配布しています。
+
+Xcode Command Line Tools、Python 3、Pandocを用意し、リポジトリのルートから次を実行します。
+
+    cd InfiniteBlackboardMac
+    bash make-app.command
+
+ビルドに成功すると、`dist/InfiniteBlackboard.app` が生成されます。詳しくは [macOS版の説明](InfiniteBlackboardMac/README_CURRENT.md) を参照してください。
