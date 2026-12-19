@@ -37,7 +37,7 @@ cd Mac/InfiniteBlackboardMac
 bash make-app.command
 ```
 
-ビルドに成功すると `dist/InfiniteBlackboard.app` が生成されます。詳しくは [macOS版の説明](InfiniteBlackboardMac/README_CURRENT.md) を参照してください。
+ビルドに成功すると `dist/InfiniteBlackboard.app` が生成されます。詳しくは [macOS版の説明](Mac/InfiniteBlackboardMac/README_CURRENT.md) を参照してください。
 
 ## サンプルファイル
 
